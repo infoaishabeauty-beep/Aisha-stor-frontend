@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - Fashion Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background: #f5f5f5;
+        }
+
+        .cart-page-wrapper {
+            padding: 40px 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .breadcrumb {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb span {
+            color: #FFD700;
+            font-weight: 500;
+        }
+
+        .cart-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .cart-table-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cart-table thead th {
+            text-align: left;
+            padding: 15px 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #eee;
+        }
+
+        .cart-table thead th:last-child {
+            text-align: center;
+        }
+
+        .cart-table tbody tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .cart-table tbody td {
+            padding: 20px 10px;
+            vertical-align: middle;
+        }
+
+        .product-info-cell {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .prod-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: #f5f5f5;
+            overflow: hidden;
+        }
+
+        .prod-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .prod-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            max-width: 200px;
+        }
+
+        .price-cell {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .qty-control button {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #FFD700;
+            background: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #333;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-control button:hover {
+            background: #FFD700;
+            color: #000;
+        }
+
+        .qty-control input {
+            width: 50px;
+            height: 32px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .subtotal-cell {
+            font-weight: 700;
+            color: #FFD700;
+            font-size: 16px;
+        }
+
+        .remove-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #ffe5e5;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #ff4444;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .remove-btn:hover {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-primary {
+            padding: 12px 25px;
+            background: #FFD700;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background: #e6c200;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-outline {
+            padding: 12px 25px;
+            background: transparent;
+            color: #666;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-outline:hover {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        .order-summary {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 20px;
+        }
+
+        .order-summary h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #FFD700;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 15px;
+            color: #555;
+        }
+
+        .summary-row span:last-child {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .payment-methods {
+            margin: 15px 0;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        .payment-methods h4 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+        .payment-option:hover {
+            border-color: #FFD700;
+        }
+        .payment-option.active {
+            border-color: #FFD700;
+            background: rgba(255,215,0,0.08);
+        }
+        .payment-option input[type="radio"] {
+            accent-color: #FFD700;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .payment-option .pay-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .payment-option .pay-desc {
+            font-size: 12px;
+            color: #888;
+        }
+        .payment-option .pay-icon {
+            font-size: 20px;
+            width: 30px;
+            text-align: center;
+        }
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+            margin-top: 10px;
+            border-top: 2px solid #eee;
+        }
+
+        .total-label {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .total-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FFD700;
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 16px;
+            background: #FFD700;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .pay-btn:hover {
+            background: #e6c200;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .pay-btn span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 80px 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .empty-cart i {
+            font-size: 100px;
+            color: #ddd;
+            margin-bottom: 25px;
+        }
+
+        .empty-cart h2 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .empty-cart p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #FFD700 0%, #e6c200 100%);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .user-info span {
+            color: #000;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #fff;
+        }
+
+        @media (max-width: 992px) {
+            .cart-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: static;
+            }
+
+            .cart-table thead {
+                display: none;
+            }
+
+            .cart-table tbody tr {
+                display: block;
+                padding: 20px 0;
+            }
+
+            .cart-table tbody td {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px 0;
+            }
+
+            .cart-table tbody td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #666;
+            }
+
+            .product-info-cell {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .prod-name {
+                max-width: 150px;
+                font-size: 13px;
+            }
+
+            .cart-actions {
+                flex-direction: column;
+            }
+
+            .btn-primary,
+            .btn-outline {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    .location-display { color: #ccc; font-size: 13px; text-decoration: none; margin-right: 10px; }
+  .location-display:hover { color: #FFD700; }
+  .location-modal-content { max-width: 420px; }
+  .location-modal-content h3 { margin-bottom: 5px; }
+  .location-modal-content p { color: #888; font-size: 13px; margin-bottom: 15px; }
+  .location-list { max-height: 320px; overflow-y: auto; }
+  .location-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; border-radius: 6px; transition: background 0.2s; }
+  .location-option:hover { background: rgba(255,215,0,0.1); }
+  .location-option.active { background: rgba(255,215,0,0.15); border: 1px solid #FFD700; }
+  .location-flag { font-size: 22px; }
+  .location-name-option { font-weight: 600; flex: 1; }
+  .location-name-ar { color: #888; font-size: 13px; }
+  .location-check { color: #FFD700; }
+  .detect-btn { display: block; width: 100%; padding: 8px; margin: 10px 0; background: rgba(255,215,0,0.1); border: 1px dashed #FFD700; border-radius: 6px; color: #FFD700; font-size: 13px; cursor: pointer; text-align: center; }
+  .detect-btn:hover { background: rgba(255,215,0,0.2); }
+  .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+
+<style>
+  .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .footer-bottom-links { display: flex; gap: 20px; }
+  .footer-bottom-links a { color: #ccc; font-size: 13px; text-decoration: none; }
+  .footer-bottom-links a:hover { color: #FFD700; }
+.location-display { color: #ccc; font-size: 13px; text-decoration: none; margin-right: 10px; }
+  .location-display:hover { color: #FFD700; }
+  .location-modal-content { max-width: 420px; }
+  .location-modal-content h3 { margin-bottom: 5px; }
+  .location-modal-content p { color: #888; font-size: 13px; margin-bottom: 15px; }
+  .location-list { max-height: 320px; overflow-y: auto; }
+  .location-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; border-radius: 6px; transition: background 0.2s; }
+  .location-option:hover { background: rgba(255,215,0,0.1); }
+  .location-option.active { background: rgba(255,215,0,0.15); border: 1px solid #FFD700; }
+  .location-flag { font-size: 22px; }
+  .location-name-option { font-weight: 600; flex: 1; }
+  .location-name-ar { color: #888; font-size: 13px; }
+  .location-check { color: #FFD700; }
+  .detect-btn { display: block; width: 100%; padding: 8px; margin: 10px 0; background: rgba(255,215,0,0.1); border: 1px dashed #FFD700; border-radius: 6px; color: #FFD700; font-size: 13px; cursor: pointer; text-align: center; }
+  .detect-btn:hover { background: rgba(255,215,0,0.2); }
+  .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+<script src="js/location.js"></script>
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="container">
+            <div class="top-header-left">
+                <a href="#">Sell on Aisha Beauty</a>
+                <a href="#">Become a Supplier</a>
+                <a href="#">Help Center</a>
+            </div>
+            <div class="top-header-right">
+                <a href="#" class="location-display" onclick="event.preventDefault(); openLocationModal()"><i class="fas fa-map-marker-alt"></i> 🇸🇩 Sudan</a>
+                <a href="#"><i class="fas fa-envelope"></i> Messages</a>
+                <a href="#"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="/orders" id="nav-orders" style="display:none;"><i class="fas fa-box"></i> Orders</a>
+                <a href="cart-login.html" id="user-icon-top">
+                    <i class="fas fa-user"></i> <span>Login</span>
+                </a>
+                <a href="/profile" id="user-menu-top" style="display: none;" class="user-logged-in">
+                    <i class="fas fa-user-circle"></i> <span id="user-name-top"></span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-main">
+                <div class="logo-section">
+                    <a href="/" class="logo">
+                        <img src="images/LOGO.png" alt="Aisha Beauty" height="60">
+                    </a>
+                </div>
+
+                <div class="search-section">
+                    <div class="search-box">
+                        <div class="search-dropdown">
+                            <span id="search-category">Products</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <input type="text" id="search-input" placeholder="Search products...">
+                        <button class="search-btn" onclick="performSearch()">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                    <div class="search-suggestions">
+                        <span>Popular:</span>
+                        <a href="shop.html?category=women">Women's Fashion</a>
+                        <a href="shop.html?category=men">Men's Clothing</a>
+                        <a href="shop.html?category=accessories">Accessories</a>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <a href="#" class="action-item">
+                        <i class="fas fa-heart"></i>
+                        <span>Wishlist</span>
+                    </a>
+                    <a href="#" class="action-item" onclick="viewCartProducts()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Cart</span>
+                        <span id="cart-count" class="cart-badge">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav-close" onclick="toggleMobileMenu()">&times;</button>
+        <ul class="mobile-nav-links">
+            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/shop"><i class="fas fa-store"></i> Shop</a></li>
+            <li><a href="/categories"><i class="fas fa-th-large"></i> Categories</a></li>
+            <li><a href="/new-arrivals"><i class="fas fa-star"></i> New Arrivals</a></li>
+            <li><a href="/sale"><i class="fas fa-tag"></i> Sale</a></li>
+        </ul>
+        <div class="mobile-nav-actions">
+            <a href="#" onclick="viewCartProducts(); toggleMobileMenu();"><i class="fas fa-shopping-cart"></i> Cart (<span id="mobile-cart-count">0</span>)</a>
+            <a href="cart-login.html" onclick="toggleMobileMenu();"><i class="fas fa-user"></i> Login / Register</a>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="container">
+            <div class="nav-main">
+                <div class="categories-menu">
+                    <button class="categories-btn">
+                        <i class="fas fa-bars"></i>
+                        <span>Categories</span>
+                    </button>
+                    <div class="categories-dropdown">
+                        <a href="shop.html?category=men"><i class="fas fa-male"></i> Men's Fashion <i class="fas fa-chevron-right"></i></a>
+                        <a href="shop.html?category=women"><i class="fas fa-female"></i> Women's Fashion <i class="fas fa-chevron-right"></i></a>
+                        <a href="shop.html?category=kids"><i class="fas fa-child"></i> Kids Fashion <i class="fas fa-chevron-right"></i></a>
+                        <a href="shop.html?category=accessories"><i class="fas fa-gem"></i> Accessories <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                </div>
+                <ul class="nav-links-main">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/shop">Shop</a></li>
+                    <li><a href="/categories">Categories</a></li>
+                    <li><a href="/new-arrivals">New Arrivals</a></li>
+                    <li><a href="/sale">Sale</a></li>
+                    <li><a href="#">Bulk Orders</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="cart-page-wrapper">
+        <div class="container">
+            <nav class="breadcrumb">Home > <span>Cart</span></nav>
+
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span><i class="fas fa-user"></i> Logged in as: <strong id="userName"></strong></span>
+                <a href="#" class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+
+            <div id="cartContent"></div>
+        </div>
+    </main>
+
+    <script src="js/language.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            renderCart();
+        });
+
+        function checkAuth() {
+            const token = localStorage.getItem('customerToken');
+            const user = localStorage.getItem('customerUser');
+            
+            if (token && user) {
+                const userData = JSON.parse(user);
+                document.getElementById('userInfo').style.display = 'flex';
+                document.getElementById('userName').textContent = userData.name || userData.email;
+            } else {
+                window.location.href = 'cart-login.html';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('customerToken');
+            localStorage.removeItem('customerUser');
+            window.location.href = 'index.html';
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartContent');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h2>Your cart is empty</h2>
+                        <p>Looks like you haven't added any items to your cart yet.</p>
+                        <a href="/shop" class="btn-primary">Start Shopping</a>
+                    </div>
+                `;
+                return;
+            }
+
+            let subtotal = 0;
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            
+            const productsHtml = cart.map(item => {
+                const itemTotal = item.price * item.qty;
+                subtotal += itemTotal;
+                return `
+                    <tr class="cart-row">
+                        <td data-label="Product">
+                            <div class="product-info-cell">
+                                <div class="prod-img">
+                                    <img src="${item.image || 'images/1.jpg'}" alt="${item.name}" onerror="this.parentElement.innerHTML='<i class=\\'fas fa-image\\' style=\\'font-size:30px;color:#ddd;display:flex;align-items:center;justify-content:center;width:100%;height:100%\\'></i>'">
+                                </div>
+                                <span class="prod-name">${item.name}</span>
+                            </div>
+                        </td>
+                        <td data-label="Price" class="price-cell">$${item.price.toFixed(2)}</td>
+                        <td data-label="Quantity">
+                            <div class="qty-control">
+                                <button onclick="updateQuantity('${item.id}', -1)">-</button>
+                                <input type="text" value="${item.qty}" readonly>
+                                <button onclick="updateQuantity('${item.id}', 1)">+</button>
+                            </div>
+                        </td>
+                        <td data-label="Subtotal" class="subtotal-cell">$${itemTotal.toFixed(2)}</td>
+                        <td>
+                            <button class="remove-btn" onclick="removeItem('${item.id}')">
+                                <i class="fas fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const shipping = subtotal > 100 ? 0 : 10;
+            const taxRate = 0.15;
+            const tax = subtotal * taxRate;
+            const total = subtotal + shipping + tax;
+
+            container.innerHTML = `
+                <div class="cart-wrapper">
+                    <section class="cart-table-section">
+                        <table class="cart-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Subtotal</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-table-body">
+                                ${productsHtml}
+                            </tbody>
+                        </table>
+                        <div class="cart-actions">
+                            <a href="/shop" class="btn-primary"><i class="fas fa-arrow-left"></i> Continue Shopping</a>
+                            <button class="btn-outline" onclick="clearCart()"><i class="fas fa-trash"></i> Clear Cart</button>
+                        </div>
+                    </section>
+                    <aside class="order-summary">
+                        <h3>Order Summary</h3>
+                        <div class="summary-row">
+                            <span>Sub Total (${totalItems} items)</span>
+                            <span>$${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>${shipping === 0 ? 'FREE' : '$' + shipping.toFixed(2)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tax (15%)</span>
+                            <span>$${tax.toFixed(2)}</span>
+                        </div>
+                        <div class="payment-methods">
+                            <h4>Payment Method</h4>
+                            <label class="payment-option active" onclick="selectPayment('cod')">
+                                <input type="radio" name="payment" value="cod" checked>
+                                <span class="pay-icon"><i class="fas fa-money-bill-wave"></i></span>
+                                <div>
+                                    <div class="pay-label">Pay on Delivery</div>
+                                    <div class="pay-desc">Pay when you receive your order</div>
+                                </div>
+                            </label>
+                            <label class="payment-option" onclick="selectPayment('stripe')">
+                                <input type="radio" name="payment" value="stripe">
+                                <span class="pay-icon"><i class="fas fa-credit-card"></i></span>
+                                <div>
+                                    <div class="pay-label">Credit / Debit Card</div>
+                                    <div class="pay-desc">Pay online via secure payment</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="summary-total">
+                            <span class="total-label">Total Amount</span>
+                            <span class="total-amount">$${total.toFixed(2)}</span>
+                        </div>
+                        <button class="pay-btn" onclick="proceedToCheckout()">
+                            <i class="fas fa-lock"></i> Place Order <span>$${total.toFixed(2)}</span>
+                        </button>
+                    </aside>
+                </div>
+            `;
+        }
+
+        function updateQuantity(id, delta) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.qty += delta;
+                if (item.qty < 1) {
+                    removeItem(id);
+                } else {
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    updateCartCount();
+                    renderCart();
+                }
+            }
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(item => item.id !== id);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            renderCart();
+        }
+
+        function clearCart() {
+            if (confirm('Are you sure you want to clear your cart?')) {
+                cart = [];
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartCount();
+                renderCart();
+            }
+        }
+
+        let selectedPayment = 'cod';
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            document.querySelectorAll('.payment-option').forEach(function(el) {
+                el.classList.toggle('active', el.querySelector('input').value === method);
+            });
+        }
+
+        async function proceedToCheckout() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/cart-login.html?redirect=/cart-products';
+                return;
+            }
+
+            if (!cart || cart.length === 0) {
+                alert('Your cart is empty');
+                return;
+            }
+
+            const btn = document.querySelector('.pay-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const shipping = subtotal > 100 ? 0 : 10;
+            const tax = subtotal * 0.15;
+            const total = subtotal + shipping + tax;
+
+            try {
+                const res = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({
+                        customer: {
+                            name: localStorage.getItem('userName') || 'Customer',
+                            email: localStorage.getItem('userEmail') || 'customer@example.com',
+                            phone: localStorage.getItem('userPhone') || '',
+                            address: localStorage.getItem('userAddress') || ''
+                        },
+                        items: cart.map(function(item) {
+                            return { productId: item.id, name: item.name, price: item.price, quantity: item.qty, image: item.image };
+                        }),
+                        tax: tax,
+                        shipping: shipping,
+                        paymentMethod: selectedPayment
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    localStorage.removeItem('cart');
+                    updateCartCount();
+                    window.location.href = '/order-success.html?orderId=' + data.orderId + '&method=' + selectedPayment;
+                } else if (data.url) {
+                    window.location.href = data.url;
+                } else {
+                    alert(data.message || 'Checkout failed. Please try again.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-lock"></i> Place Order <span>$' + total.toFixed(2) + '</span>';
+                }
+            } catch (e) {
+                alert('Connection error. Please try again.');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-lock"></i> Place Order <span>$' + total.toFixed(2) + '</span>';
+            }
+        }
+    </script>
+
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3 id="footer-store-name">Aisha Beauty</h3>
+          <p id="footer-tagline">Your trusted destination for premium fashion and lifestyle products.</p>
+          <div class="footer-social" id="footer-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="quickLinks">Quick Links</h4>
+          <ul>
+            <li><a href="/" data-i18n="home">Home</a></li>
+            <li><a href="/shop" data-i18n="shop">Shop</a></li>
+            <li><a href="/categories" data-i18n="categories">Categories</a></li>
+            <li><a href="/sale">Sale</a></li>
+            <li><a href="/new-arrivals">New Arrivals</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Customer Service</h4>
+          <ul>
+            <li><a href="/page?page=shipping-info">Shipping Info</a></li>
+            <li><a href="/page?page=returns-exchanges">Returns & Exchanges</a></li>
+            <li><a href="/page?page=order-tracking">Order Tracking</a></li>
+            <li><a href="/page?page=faqs">FAQs</a></li>
+            <li><a href="/page?page=size-guide">Size Guide</a></li>
+            <li><a href="/page?page=about-us">About Us</a></li>
+            <li><a href="/page?page=contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="contactInfo">Contact Info</h4>
+          <ul class="contact-list">
+            <li><i class="fas fa-map-marker-alt"></i> <span id="footer-address">Sudan, Khartum</span></li>
+            <li><i class="fas fa-phone"></i> <span id="footer-phone">+256 767 886 480</span></li>
+            <li><i class="fas fa-envelope"></i> <span id="footer-email">info@aishabeauty.com</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Newsletter</h4>
+          <p>Subscribe to get special offers and updates</p>
+          <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+            <input type="email" placeholder="Enter your email">
+            <button type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-bottom-links">
+          <a href="#" onclick="event.preventDefault(); setLanguage(currentLang === 'en' ? 'ar' : 'en')"><i class="fas fa-globe"></i> <span id="footer-lang-label">English</span></a>
+          <a href="#" onclick="event.preventDefault(); openLocationModal()"><i class="fas fa-map-marker-alt"></i> <span class="location-name">Sudan</span></a>
+        </div>
+        <div class="ship-notice" style="font-size:12px;color:#aaa;"></div>
+        <p>&copy; <span id="footer-year">2024</span> <span id="footer-company">Aisha Beauty</span>. <span data-i18n="allRightsReserved">All rights reserved.</span></p>
+        <div class="footer-payments">
+          <i class="fab fa-cc-visa"></i>
+          <i class="fab fa-cc-mastercard"></i>
+          <i class="fab fa-cc-paypal"></i>
+          <i class="fab fa-cc-amex"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+<script src="js/amazon-enhance.js"></script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories - Aisha Beauty</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script src="js/location.js"></script>
+<style>
+  .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .footer-bottom-links { display: flex; gap: 20px; }
+  .footer-bottom-links a { color: #ccc; font-size: 13px; text-decoration: none; }
+  .footer-bottom-links a:hover { color: #FFD700; }
+.location-display { color: #ccc; font-size: 13px; text-decoration: none; margin-right: 10px; }
+  .location-display:hover { color: #FFD700; }
+  .location-modal-content { max-width: 420px; }
+  .location-modal-content h3 { margin-bottom: 5px; }
+  .location-modal-content p { color: #888; font-size: 13px; margin-bottom: 15px; }
+  .location-list { max-height: 320px; overflow-y: auto; }
+  .location-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; border-radius: 6px; transition: background 0.2s; }
+  .location-option:hover { background: rgba(255,215,0,0.1); }
+  .location-option.active { background: rgba(255,215,0,0.15); border: 1px solid #FFD700; }
+  .location-flag { font-size: 22px; }
+  .location-name-option { font-weight: 600; flex: 1; }
+  .location-name-ar { color: #888; font-size: 13px; }
+  .location-check { color: #FFD700; }
+  .detect-btn { display: block; width: 100%; padding: 8px; margin: 10px 0; background: rgba(255,215,0,0.1); border: 1px dashed #FFD700; border-radius: 6px; color: #FFD700; font-size: 13px; cursor: pointer; text-align: center; }
+  .detect-btn:hover { background: rgba(255,215,0,0.2); }
+  .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+</head>
+
+<body>
+  <!-- Top Header -->
+  <div class="top-header">
+    <div class="container">
+      <div class="top-header-left">
+        <a href="#">Sell on Aisha Beauty</a>
+        <a href="#">Become a Supplier</a>
+        <a href="#">Help Center</a>
+      </div>
+      <div class="top-header-right">
+        <a href="#"><i class="fas fa-envelope"></i> Messages</a>
+        <a href="#"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="/orders" id="nav-orders" style="display:none;"><i class="fas fa-box"></i> Orders</a>
+        <a href="cart-login.html" id="user-icon-top">
+          <i class="fas fa-user"></i> <span data-i18n="login">Login</span>
+        </a>
+        <a href="/profile" id="user-menu-top" style="display: none;" class="user-logged-in">
+          <i class="fas fa-user-circle"></i> <span id="user-name-top"></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="main-header">
+    <div class="container">
+      <div class="header-main">
+        <div class="logo-section">
+          <a href="/" class="logo">
+            <img src="images/LOGO.png" alt="Aisha Beauty" height="60">
+          </a>
+        </div>
+        
+        <div class="search-section">
+          <div class="search-box">
+            <div class="search-dropdown">
+              <span id="search-category">Products</span>
+              <i class="fas fa-chevron-down"></i>
+            </div>
+            <input type="text" id="search-input" placeholder="Search products...">
+            <button class="search-btn" onclick="performSearch()">
+              <i class="fas fa-search"></i> Search
+            </button>
+          </div>
+          <div class="search-suggestions">
+            <span>Popular:</span>
+            <a href="shop.html?category=women">Women's Fashion</a>
+            <a href="shop.html?category=men">Men's Clothing</a>
+            <a href="shop.html?category=accessories">Accessories</a>
+          </div>
+        </div>
+        
+        <div class="header-actions">
+          <a href="#" class="action-item">
+            <i class="fas fa-heart"></i>
+            <span>Wishlist</span>
+          </a>
+          <a href="#" class="action-item cart-dropdown-trigger" onclick="viewCartProducts()">
+            <i class="fas fa-shopping-cart"></i>
+            <span>Cart</span>
+            <span id="cart-count" class="cart-badge">0</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Mobile Navigation -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-close" onclick="toggleMobileMenu()">&times;</button>
+    <ul class="mobile-nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/shop">Shop</a></li>
+      <li><a href="/categories" class="active">Categories</a></li>
+      <li><a href="/new-arrivals">New Arrivals</a></li>
+      <li><a href="/sale">Sale</a></li>
+    </ul>
+    <div class="mobile-nav-actions">
+      <a href="#" onclick="viewCartProducts(); toggleMobileMenu();"><i class="fas fa-shopping-cart"></i> Cart</a>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div id="breadcrumb" class="breadcrumb container"></div>
+
+<nav class="main-nav">
+    <div class="container">
+      <div class="nav-main">
+        <div class="categories-menu">
+          <button class="categories-btn">
+            <i class="fas fa-bars"></i>
+            <span>Categories</span>
+          </button>
+          <div class="categories-dropdown">
+            <a href="shop.html?category=men"><i class="fas fa-male"></i> Men's Fashion <i class="fas fa-chevron-right"></i></a>
+            <a href="shop.html?category=women"><i class="fas fa-female"></i> Women's Fashion <i class="fas fa-chevron-right"></i></a>
+            <a href="shop.html?category=kids"><i class="fas fa-child"></i> Kids Fashion <i class="fas fa-chevron-right"></i></a>
+            <a href="shop.html?category=accessories"><i class="fas fa-gem"></i> Accessories <i class="fas fa-chevron-right"></i></a>
+          </div>
+        </div>
+        <ul class="nav-links-main">
+          <li><a href="/" data-i18n="home">Home</a></li>
+          <li><a href="/shop" data-i18n="shop">Shop</a></li>
+          <li><a href="/categories" class="active" data-i18n="categories">Categories</a></li>
+          <li><a href="/new-arrivals" data-i18n="newArrivals">New Arrivals</a></li>
+          <li><a href="/sale" data-i18n="sale">Sale</a></li>
+          <li><a href="#">Bulk Orders</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Featured Products Section -->
+  <section class="products-showcase">
+    <div class="container">
+      <div class="section-header-main">
+        <h2><span class="gold">Featured</span> Products</h2>
+        <a href="/shop" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="products-grid-main" id="featured-products-container">
+        <!-- Featured products will be loaded here -->
+      </div>
+      <div id="no-featured" class="no-products" style="display: none;">
+        <i class="fas fa-star"></i>
+        <p>No featured products yet. Mark products as featured in admin panel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="categories-showcase">
+    <div class="container">
+      <div class="section-header-main">
+        <h2>Shop by <span class="gold">Category</span></h2>
+      </div>
+      <div class="categories-grid-main">
+        <a href="shop.html?category=men" class="category-box">
+          <div class="category-img">
+            <i class="fas fa-male"></i>
+          </div>
+          <h3 data-i18n="mensFashion">Men's Fashion</h3>
+          <p>1,200+ Products</p>
+        </a>
+        <a href="shop.html?category=women" class="category-box">
+          <div class="category-img">
+            <i class="fas fa-female"></i>
+          </div>
+          <h3 data-i18n="womensFashion">Women's Fashion</h3>
+          <p>2,500+ Products</p>
+        </a>
+        <a href="shop.html?category=kids" class="category-box">
+          <div class="category-img">
+            <i class="fas fa-child"></i>
+          </div>
+          <h3 data-i18n="kidsFashion">Kids Fashion</h3>
+          <p>800+ Products</p>
+        </a>
+        <a href="shop.html?category=accessories" class="category-box">
+          <div class="category-img">
+            <i class="fas fa-gem"></i>
+          </div>
+          <h3 data-i18n="accessories">Accessories</h3>
+          <p>500+ Products</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3 id="footer-store-name">Aisha Beauty</h3>
+          <p id="footer-tagline">Your trusted destination for premium fashion and lifestyle products.</p>
+          <div class="footer-social" id="footer-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="quickLinks">Quick Links</h4>
+          <ul>
+            <li><a href="/" data-i18n="home">Home</a></li>
+            <li><a href="/shop" data-i18n="shop">Shop</a></li>
+            <li><a href="/categories" data-i18n="categories">Categories</a></li>
+            <li><a href="/sale">Sale</a></li>
+            <li><a href="/new-arrivals">New Arrivals</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Customer Service</h4>
+          <ul>
+            <li><a href="/page?page=shipping-info">Shipping Info</a></li>
+            <li><a href="/page?page=returns-exchanges">Returns & Exchanges</a></li>
+            <li><a href="/page?page=order-tracking">Order Tracking</a></li>
+            <li><a href="/page?page=faqs">FAQs</a></li>
+            <li><a href="/page?page=size-guide">Size Guide</a></li>
+            <li><a href="/page?page=about-us">About Us</a></li>
+            <li><a href="/page?page=contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="contactInfo">Contact Info</h4>
+          <ul class="contact-list">
+            <li><i class="fas fa-map-marker-alt"></i> <span id="footer-address">Sudan, Khartum</span></li>
+            <li><i class="fas fa-phone"></i> <span id="footer-phone">+256 767 886 480</span></li>
+            <li><i class="fas fa-envelope"></i> <span id="footer-email">info@aishabeauty.com</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Newsletter</h4>
+          <p>Subscribe to get special offers and updates</p>
+          <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+            <input type="email" placeholder="Enter your email">
+            <button type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-bottom-links">
+          <a href="#" onclick="event.preventDefault(); setLanguage(currentLang === 'en' ? 'ar' : 'en')"><i class="fas fa-globe"></i> <span id="footer-lang-label">English</span></a>
+          <a href="#" onclick="event.preventDefault(); openLocationModal()"><i class="fas fa-map-marker-alt"></i> <span class="location-name">Sudan</span></a>
+        </div>
+        <div class="ship-notice" style="font-size:12px;color:#aaa;"></div>
+        <p><p>&copy; <span id="footer-year">copy; <span id="footer-year">2024</span> <span id="footer-company">Aisha Beauty</span>. <span data-i18n="allRightsReserved">All rights reserved.</span></p>
+        <div class="footer-payments">
+          <i class="fab fa-cc-visa"></i>
+          <i class="fab fa-cc-mastercard"></i>
+          <i class="fab fa-cc-paypal"></i>
+          <i class="fab fa-cc-amex"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeAuthModal()">&times;</span>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="auth-tab tab-login" onclick="showLogin()">Login</button>
+        <button id="registerTab" class="auth-tab tab-register inactive" onclick="showRegister()">Register</button>
+      </div>
+
+      <div class="auth-form-wrapper">
+        
+        <div id="loginForm">
+          <h2>Welcome Back</h2>
+          <div class="auth-input-group">
+            <label>Email</label>
+            <input type="email" id="login-email" placeholder="Enter your email">
+          </div>
+          <div class="auth-input-group">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password">
+          </div>
+          <button class="auth-submit-btn" onclick="handleLogin()">Login</button>
+          <p class="auth-forgot-text"><span onclick="showForgotPassword()">Forgot Password?</span></p>
+          <p class="auth-toggle-text">Don't have an account? <span onclick="showRegister()">Register</span></p>
+        </div>
+
+        <div id="registerForm" class="hidden">
+          <h2>Create Account</h2>
+          <div class="auth-input-group">
+            <label>Email</label>
+            <input type="email" id="signup-email" placeholder="Enter your email">
+          </div>
+          <div class="auth-input-group">
+            <label>Name</label>
+            <input type="text" id="signup-name" placeholder="Enter your name">
+          </div>
+          <div class="auth-input-group">
+            <label>Phone</label>
+            <input type="tel" id="signup-phone" placeholder="Enter your phone">
+          </div>
+          <div class="auth-input-group">
+            <label>Password</label>
+            <input type="password" id="signup-password" placeholder="Create a password">
+          </div>
+          <button class="auth-submit-btn" onclick="handleSignup()">Register</button>
+          <p class="auth-toggle-text">Already have an account? <span onclick="showLogin()">Login</span></p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgot-password-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeForgotPassword()">&times;</span>
+      <h2>Reset Password</h2>
+      <p>Enter your email to receive a password reset link.</p>
+      <div class="auth-input-group">
+        <label>Email</label>
+        <input type="email" id="forgot-email" placeholder="Enter your email">
+      </div>
+      <button class="auth-submit-btn" onclick="handleForgotPassword()">Send Reset Link</button>
+      <p id="forgot-success" style="color: green; display: none;">Reset link sent to your email!</p>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="modal">
+    <div class="modal-content cart-modal-content">
+      <span class="close" onclick="closeCart()">&times;</span>
+      <h2 data-i18n="shoppingCart">Shopping Cart</h2>
+      <div id="cart-items"></div>
+      <div class="cart-total">
+        <h3><span data-i18n="total">Total</span>: $<span id="cart-total">0.00</span></h3>
+        <button class="btn" onclick="checkout()" data-i18n="checkout">Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/language.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/categories.js"></script>
+<script src="js/amazon-enhance.js"></script>
+</body>
+
+</html>
