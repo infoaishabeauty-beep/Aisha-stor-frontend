@@ -73,6 +73,7 @@
   .detect-btn:hover { background: rgba(255,215,0,0.2); }
   .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
   <!-- Top Header -->
@@ -215,6 +216,11 @@
             info.style.display = 'block';
             info.style.background = '#e8f5e9';
             info.innerHTML = '<i class="fas fa-truck" style="color:#2e7d32;margin-right:8px;"></i> <strong>Pay on Delivery</strong> — No payment needed now. Pay when you receive your order.';
+        } else if (method === 'stripe') {
+            var info = document.getElementById('payment-info');
+            info.style.display = 'block';
+            info.style.background = '#e8f5e9';
+            info.innerHTML = '<i class="fas fa-circle-check" style="color:#2e7d32;margin-right:8px;"></i> <strong>Payment Successful</strong> — Your card payment was received. Thank you!';
         }
     </script>
 

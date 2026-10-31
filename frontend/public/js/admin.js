@@ -1,4 +1,4 @@
-const API_BASE = 'https://aisha-stor-backend.onrender.com/api';
+const API_BASE = 'http://localhost:5000/api';
 let currentUser = null;
 let authToken = localStorage.getItem('token');
 
@@ -557,13 +557,41 @@ function displayCustomersTable(customers) {
       <td>$${customer.totalSpent.toFixed(2)}</td>
       <td>${new Date(customer.lastOrder).toLocaleDateString()}</td>
       <td>
-        <button class="btn-action btn-view" onclick="viewCustomerOrders('${customer.email}')">
+        <button class="btn-action btn-view" onclick="viewCustomerOrders('${customer.email}')" title="View orders">
           <i class="fas fa-history"></i>
+        </button>
+        <button class="btn-action btn-delete" onclick="deleteCustomer('${encodeURIComponent(customer.email)}')" title="Remove customer">
+          <i class="fas fa-trash"></i>
         </button>
       </td>
     `;
     table.appendChild(row);
   });
+}
+
+async function deleteCustomer(encodedEmail) {
+  const email = decodeURIComponent(encodedEmail);
+  if (!confirm(`Remove customer ${email}? This deletes their account and orders from the database.`)) {
+    return;
+  }
+
+  try {
+    const response = await authFetch(`${API_BASE}/admin/customers/${encodeURIComponent(email)}`, {
+      method: 'DELETE'
+    });
+    const data = await response.json().catch(() => ({}));
+
+    if (response.ok) {
+      alert(`Customer removed. Orders deleted: ${data.deletedOrders ?? 0}`);
+      loadCustomers();
+      loadDashboard();
+    } else {
+      alert(data.message || 'Error removing customer');
+    }
+  } catch (error) {
+    console.error('Error removing customer:', error);
+    alert('Error removing customer');
+  }
 }
 
 function viewCustomerOrders(email) {
@@ -826,15 +854,19 @@ async function editUser(userId) {
 }
 
 async function deleteUser(userId) {
-  if (confirm('Are you sure you want to delete this user?')) {
+  if (confirm('Are you sure you want to delete this user? This removes them from the database.')) {
     try {
       const response = await authFetch(`${API_BASE}/auth/users/${userId}`, {
         method: 'DELETE'
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (response.ok) {
         loadUsers();
         alert('User deleted successfully!');
+      } else {
+        alert(data.message || 'Error deleting user');
       }
     } catch (error) {
       console.error('Error:', error);

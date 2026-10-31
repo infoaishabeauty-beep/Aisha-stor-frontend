@@ -111,6 +111,7 @@
   .detect-btn:hover { background: rgba(255,215,0,0.2); }
   .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
   <div class="top-header">
@@ -180,7 +181,7 @@
   <script src="js/language.js"></script>
   <script src="js/main.js"></script>
   <script>
-    const API = 'https://aisha-stor-backend.onrender.com/api';
+    const API = 'http://localhost:5000/api';
     const STATUS_ORDER = ['pending', 'processing', 'shipped', 'delivered'];
     const STATUS_LABELS = { pending: 'Order Placed', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered' };
     const STATUS_ICONS = { pending: 'fa-clock', processing: 'fa-cog', shipped: 'fa-truck', delivered: 'fa-check-circle' };

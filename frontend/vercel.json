@@ -7,7 +7,7 @@
     { "source": "/categories", "destination": "/public/categories.html" },
     { "source": "/new-arrivals", "destination": "/public/new-arrivals.html" },
     { "source": "/sale", "destination": "/public/sale.html" },
-    { "source": "/cart", "destination": "/public/cart.html" },
+    { "source": "/cart", "destination": "/public/cart-products.html" },
     { "source": "/cart-products", "destination": "/public/cart-products.html" },
     { "source": "/cart-login", "destination": "/public/cart-login.html" },
     { "source": "/profile", "destination": "/public/profile.html" },

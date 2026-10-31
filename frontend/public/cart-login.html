@@ -223,6 +223,7 @@
   .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
 <script src="js/location.js"></script>
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
   <!-- Top Header -->
@@ -444,7 +445,27 @@
 
     <script src="js/language.js"></script>
     <script>
-        const API_BASE = 'https://aisha-stor-backend.onrender.com/api';
+        const API_BASE = 'http://localhost:5000/api';
+
+        function getRedirectTarget() {
+            const params = new URLSearchParams(window.location.search);
+            const redirect = params.get('redirect');
+            if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
+                return redirect;
+            }
+            return '/profile';
+        }
+
+        function goAfterAuth() {
+            window.location.href = getRedirectTarget();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('signup') === '1' || params.get('signup') === 'true') {
+                showSignupForm();
+            }
+        });
 
         function showLoginForm() {
             document.getElementById('loginForm').style.display = 'block';
@@ -486,7 +507,7 @@
                 if (response.ok) {
                     localStorage.setItem('customerToken', data.token);
                     localStorage.setItem('customerUser', JSON.stringify(data.user));
-                    window.location.href = 'cart.html';
+                    goAfterAuth();
                 } else {
                     errorMessage.textContent = data.message || 'Login failed';
                     errorMessage.style.display = 'block';
@@ -527,7 +548,7 @@
                 if (response.ok) {
                     localStorage.setItem('customerToken', data.token);
                     localStorage.setItem('customerUser', JSON.stringify(data.user));
-                    window.location.href = 'cart.html';
+                    goAfterAuth();
                 } else {
                     errorMessage.textContent = data.message || 'Registration failed';
                     errorMessage.style.display = 'block';
@@ -615,7 +636,7 @@
 
   <script>
     function loadFooter() {
-      const API = 'https://aisha-stor-backend.onrender.com/api';
+      const API = 'http://localhost:5000/api';
       fetch(API + '/settings/public')
         .then(r => r.json())
         .then(s => {

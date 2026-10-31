@@ -1,4 +1,4 @@
-const API_BASE = 'https://aisha-stor-backend.onrender.com/api';
+const API_BASE = 'http://localhost:5000/api';
 let currentUser = null;
 let authToken = localStorage.getItem('customerToken');
 let cart = JSON.parse(localStorage.getItem('cart')) || [];
@@ -272,7 +272,7 @@ async function checkout() {
 }
 
 function viewCartProducts() {
-  window.location.href = '/cart';
+  window.location.href = '/cart-products.html';
 }
 
 function goToCheckout() {

@@ -76,12 +76,34 @@
     .empty-orders .btn-shop { display: inline-block; padding: 10px 24px; background: #ffd814; border: 1px solid #fcd200; border-radius: 20px; font-size: 14px; font-weight: 600; color: #111; text-decoration: none; }
     .empty-orders .btn-shop:hover { background: #f7ca00; }
 
+    /* Order tracking strip */
+    .order-track { display: flex; align-items: flex-start; margin: 0 0 16px; padding: 16px 10px 10px; background: #fafafa; border: 1px solid #eee; border-radius: 6px; }
+    .track-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .track-dot { width: 34px; height: 34px; border-radius: 50%; background: #e5e5e5; color: #999; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: all 0.3s ease; }
+    .track-step.done .track-dot { background: #067d62; color: #fff; }
+    .track-step.current .track-dot { background: #111; color: #FFD700; box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.28); }
+    .track-label { font-size: 11px; color: #888; font-weight: 600; text-align: center; white-space: nowrap; }
+    .track-step.done .track-label, .track-step.current .track-label { color: #111; }
+    .track-line { flex: 1 1 auto; height: 3px; margin: 16px 6px 0; border-radius: 2px; background: #e5e5e5; }
+    .track-line.done { background: #067d62; }
+
+    /* Payment badge */
+    .order-pay-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .order-pay-badge.cod { background: #fff4d6; color: #8a6d00; border: 1px solid #f0d78a; }
+    .order-pay-badge.card { background: #e7f3ff; color: #0b5fa5; border: 1px solid #b8d9f7; }
+    .order-delivery-banner.cancelled { background: #fdeaea; border-color: #f3c6c6; }
+    .order-delivery-banner.cancelled i { color: #c0392b; }
+
     @media (max-width: 768px) {
       .orders-page { padding: 12px; }
       .order-card-header { flex-direction: column; align-items: flex-start; }
       .order-header-left { gap: 12px; }
       .order-item { flex-direction: column; }
       .order-item-img { width: 100%; max-width: 120px; }
+      .order-track { padding: 12px 4px 8px; }
+      .track-dot { width: 28px; height: 28px; font-size: 11px; }
+      .track-label { font-size: 9px; }
+      .track-line { margin-top: 13px; margin-left: 2px; margin-right: 2px; }
     }
   .location-display { color: #ccc; font-size: 13px; text-decoration: none; margin-right: 10px; }
   .location-display:hover { color: #FFD700; }
@@ -124,6 +146,7 @@
   .detect-btn:hover { background: rgba(255,215,0,0.2); }
   .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
   <div class="top-header">
@@ -208,7 +231,7 @@
   <script src="js/language.js"></script>
   <script src="js/main.js"></script>
   <script>
-    const API = 'https://aisha-stor-backend.onrender.com/api';
+    const API = 'http://localhost:5000/api';
     let allOrders = [];
     let currentTab = 'orders';
 
@@ -283,6 +306,15 @@
       }
 
       container.innerHTML = filtered.map(order => {
+        const isCancelled = order.status === 'cancelled';
+        const currentIdx = ['pending', 'processing', 'shipped', 'delivered'].indexOf(order.status);
+        const pay = (order.paymentMethod || 'cod').toLowerCase();
+        const payIsCard = pay === 'card' || pay === 'stripe' || pay === 'online' || pay === 'paid';
+        const isPaid = order.paymentStatus === 'paid';
+        const payLabel = payIsCard
+          ? (isPaid ? 'Paid Online' : 'Payment Pending')
+          : 'Cash on Delivery';
+
         const itemsHtml = (order.items || []).map(item => {
           const img = item.image || 'images/1.jpg';
           const price = (item.price || 0) * (item.quantity || 1);
@@ -315,16 +347,55 @@
           `;
         }).join('');
 
-        const statusBg = order.status === 'delivered' ? '#f0f2f2' : '#fbfaf2';
-        const deliveryBanner = order.status === 'delivered' ? `
-          <div class="order-delivery-banner">
-            <i class="fas fa-check-circle"></i>
-            <div>
-              <strong>Delivered ${new Date(order.updatedAt || order.orderDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</strong>
-              <span>Your package was delivered. It was handed directly to a resident.</span>
-            </div>
-          </div>
-        ` : '';
+        const steps = [
+          { label: 'Ordered', icon: 'fa-clock' },
+          { label: 'Processing', icon: 'fa-box' },
+          { label: 'Shipped', icon: 'fa-truck' },
+          { label: 'Delivered', icon: 'fa-check' }
+        ];
+        const trackerHtml = isCancelled ? '' : `
+          <div class="order-track">
+            ${steps.map((s, i) => {
+              let cls = 'track-step';
+              if (i < currentIdx) cls += ' done';
+              else if (i === currentIdx) cls += ' current';
+              const line = i < steps.length - 1 ? `<div class="track-line${i < currentIdx ? ' done' : ''}"></div>` : '';
+              return `<div class="${cls}"><div class="track-dot"><i class="fas ${s.icon}"></i></div><div class="track-label">${s.label}</div></div>${line}`;
+            }).join('')}
+          </div>`;
+
+        const statusBg = order.status === 'delivered' ? '#f0f2f2' : (isCancelled ? '#fdeaea' : '#fbfaf2');
+        let deliveryBanner = '';
+        if (order.status === 'delivered') {
+          deliveryBanner = `
+            <div class="order-delivery-banner">
+              <i class="fas fa-check-circle"></i>
+              <div>
+                <strong>Delivered ${new Date(order.updatedAt || order.orderDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</strong>
+                <span>Your package was delivered. It was handed directly to a resident.</span>
+              </div>
+            </div>`;
+        } else if (isCancelled) {
+          deliveryBanner = `
+            <div class="order-delivery-banner cancelled">
+              <i class="fas fa-times-circle"></i>
+              <div>
+                <strong>Order cancelled</strong>
+                <span>This order was cancelled. Any completed payment will be refunded.</span>
+              </div>
+            </div>`;
+        } else {
+          const eta = new Date(new Date(order.orderDate || order.createdAt).getTime() + 5 * 86400000)
+            .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+          deliveryBanner = `
+            <div class="order-delivery-banner">
+              <i class="fas fa-truck"></i>
+              <div>
+                <strong>Estimated delivery ${eta}</strong>
+                <span>Tracking updates appear here as your package moves.</span>
+              </div>
+            </div>`;
+        }
 
         return `
           <div class="order-card">
@@ -342,6 +413,10 @@
                   <label>SHIP TO</label>
                   <span>${order.customer?.name || 'Customer'}</span>
                 </div>
+                <div class="order-header-item">
+                  <label>PAYMENT</label>
+                  <span class="order-pay-badge ${payIsCard ? 'card' : 'cod'}"><i class="fas ${payIsCard ? 'fa-credit-card' : 'fa-money-bill-wave'}"></i> ${payLabel}</span>
+                </div>
               </div>
               <div class="order-header-links">
                 <span style="color:#555;font-size:13px;">Order # ${order.orderId || order._id?.slice(-10)}</span>
@@ -350,6 +425,7 @@
               </div>
             </div>
             <div class="order-card-body">
+              ${trackerHtml}
               ${deliveryBanner}
               ${itemsHtml}
             </div>

@@ -492,6 +492,7 @@
   .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
 <script src="js/location.js"></script>
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
     <!-- Top Header -->
@@ -626,9 +627,6 @@
     <script src="js/language.js"></script>
     <script src="js/main.js"></script>
     <script>
-        const API_BASE = 'https://aisha-stor-backend.onrender.com/api';
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
-
         document.addEventListener('DOMContentLoaded', function() {
             checkAuth();
             renderCart();
@@ -637,20 +635,36 @@
         function checkAuth() {
             const token = localStorage.getItem('customerToken');
             const user = localStorage.getItem('customerUser');
-            
+
+            const info = document.getElementById('userInfo');
+            const nameEl = document.getElementById('userName');
+            const icon = document.getElementById('user-icon-top');
+            const menu = document.getElementById('user-menu-top');
+            const nameTop = document.getElementById('user-name-top');
+            const navOrders = document.getElementById('nav-orders');
+
             if (token && user) {
-                const userData = JSON.parse(user);
-                document.getElementById('userInfo').style.display = 'flex';
-                document.getElementById('userName').textContent = userData.name || userData.email;
+                let userData = {};
+                try { userData = JSON.parse(user) || {}; } catch (e) {}
+                const displayName = userData.name || userData.email || 'Customer';
+                if (info) info.style.display = 'flex';
+                if (nameEl) nameEl.textContent = displayName;
+                if (icon) icon.style.display = 'none';
+                if (menu) menu.style.display = 'inline-block';
+                if (nameTop) nameTop.textContent = displayName;
+                if (navOrders) navOrders.style.display = 'inline-block';
             } else {
-                window.location.href = 'cart-login.html';
+                if (info) info.style.display = 'none';
+                if (icon) icon.style.display = '';
+                if (menu) menu.style.display = 'none';
+                if (navOrders) navOrders.style.display = 'none';
             }
         }
 
         function logout() {
             localStorage.removeItem('customerToken');
             localStorage.removeItem('customerUser');
-            window.location.href = 'index.html';
+            window.location.href = '/';
         }
 
         function renderCart() {
@@ -814,14 +828,21 @@
         }
 
         async function proceedToCheckout() {
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('customerToken');
             if (!token) {
-                window.location.href = '/cart-login.html?redirect=/cart-products';
+                window.location.href = '/cart-login.html?redirect=/cart-products.html';
                 return;
             }
 
             if (!cart || cart.length === 0) {
                 alert('Your cart is empty');
+                return;
+            }
+
+            const buyer = JSON.parse(localStorage.getItem('customerUser') || 'null') || {};
+
+            if (!buyer.phone || !buyer.address) {
+                window.location.href = '/profile.html?complete=1&redirect=/cart-products.html';
                 return;
             }
 
@@ -835,15 +856,15 @@
             const total = subtotal + shipping + tax;
 
             try {
-                const res = await fetch('/api/checkout', {
+                const res = await fetch(`${API_BASE}/checkout`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
                     body: JSON.stringify({
                         customer: {
-                            name: localStorage.getItem('userName') || 'Customer',
-                            email: localStorage.getItem('userEmail') || 'customer@example.com',
-                            phone: localStorage.getItem('userPhone') || '',
-                            address: localStorage.getItem('userAddress') || ''
+                            name: buyer.name || localStorage.getItem('userName') || 'Customer',
+                            email: buyer.email || localStorage.getItem('userEmail') || 'customer@example.com',
+                            phone: buyer.phone || localStorage.getItem('userPhone') || '',
+                            address: buyer.address || localStorage.getItem('userAddress') || ''
                         },
                         items: cart.map(function(item) {
                             return { productId: item.id, name: item.name, price: item.price, quantity: item.qty, image: item.image };
