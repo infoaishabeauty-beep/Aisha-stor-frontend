@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - Aisha Beauty</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="cp-body">
+  <div class="top-header">
+    <div class="container">
+      <div class="top-header-left">
+        <a href="/sell-on-aisha-beauty">Sell on Aisha Beauty</a>
+        <a href="/become-a-supplier">Become a Supplier</a>
+        <a href="/help-center">Help Center</a>
+      </div>
+      <div class="top-header-right">
+        <a href="/messages"><i class="fas fa-envelope"></i> Messages</a>
+        <a href="/notifications"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="/orders" id="cp-orders-link" style="display:none;"><i class="fas fa-box"></i> Orders</a>
+        <a href="/cart-login" id="cp-login-link"><i class="fas fa-user"></i> Login</a>
+        <a href="/profile" id="cp-account-link" style="display:none;"><i class="fas fa-user-circle"></i> <span id="cp-user-name"></span></a>
+      </div>
+    </div>
+  </div>
+
+  <header class="main-header">
+    <div class="container">
+      <div class="header-main">
+        <div class="logo-section">
+          <a href="/" class="logo"><img src="images/LOGO.png" alt="Aisha Beauty" height="60"></a>
+        </div>
+        <nav class="cp-main-nav">
+          <a href="/">Home</a>
+          <a href="/shop">Shop</a>
+          <a href="/categories">Categories</a>
+          <a href="/new-arrivals">New Arrivals</a>
+          <a href="/sale">Sale</a>
+          <a href="/help-center">Help</a>
+        </nav>
+        <div class="header-actions">
+          <a href="/wishlist" class="action-item"><i class="fas fa-heart"></i><span>Wishlist</span><span id="cp-wishlist-count" class="cart-badge">0</span></a>
+          <a href="/cart-products" class="action-item"><i class="fas fa-shopping-cart"></i><span>Cart</span><span id="cp-cart-count" class="cart-badge">0</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-page">
+    <div class="cp-breadcrumb"><a href="/">Home</a> &rsaquo; <span>Contact</span></div>
+    <section class="cp-hero">
+      <h1>Contact Us</h1>
+      <p>Have a question or need help? Send us a message and our team will get back to you as soon as possible.</p>
+      
+    </section>
+    
+    <div class="cp-two-col">
+      <section class="cp-section" style="margin-top:0;">
+        <h2>Send a message</h2>
+        <form id="contactForm" class="cp-form">
+          <div class="cp-form-row">
+            <div class="cp-field"><label for="cName">Name *</label><input id="cName" name="name" required></div>
+            <div class="cp-field"><label for="cEmail">Email *</label><input id="cEmail" name="email" type="email" required></div>
+          </div>
+          <div class="cp-form-row">
+            <div class="cp-field"><label for="cPhone">Phone</label><input id="cPhone" name="phone"></div>
+            <div class="cp-field"><label for="cCategory">Topic</label>
+              <select id="cCategory" name="category">
+                <option value="general">General</option><option value="order">Order</option>
+                <option value="shipping">Shipping</option><option value="returns">Returns</option>
+                <option value="product">Product</option><option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="cp-field"><label for="cSubject">Subject *</label><input id="cSubject" name="subject" required></div>
+          <div class="cp-field"><label for="cMessage">Message *</label><textarea id="cMessage" name="message" required></textarea></div>
+          <button type="submit" class="btn-gold">Send Message</button>
+          <div id="contactAlert" class="cp-alert"></div>
+        </form>
+      </section>
+      <aside class="cp-section" style="margin-top:0;">
+        <h2>Other ways to reach us</h2>
+        <div class="cp-contact-grid" style="grid-template-columns:1fr;">
+          <div class="cp-contact-item"><i class="fas fa-envelope"></i><h3>Email</h3><p><a href="mailto:info@aishabeauty.com">info@aishabeauty.com</a></p></div>
+          <div class="cp-contact-item"><i class="fas fa-phone"></i><h3>Phone</h3><p><a href="tel:+256767886480">+256 767 886 480</a></p></div>
+          <div class="cp-contact-item"><i class="fas fa-map-marker-alt"></i><h3>Address</h3><p>Sudan, Khartum</p></div>
+          <div class="cp-contact-item"><i class="fas fa-clock"></i><h3>Hours</h3><p>Mon-Sat, 9:00 - 18:00</p></div>
+        </div>
+        <p style="margin-top:16px;">Already have an account? <a href="/messages">View your messages</a> for faster support.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3 id="footer-store-name">Aisha Beauty</h3>
+          <p id="footer-tagline">Your trusted destination for premium fashion and lifestyle products.</p>
+          <div class="footer-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/shop">Shop</a></li>
+            <li><a href="/categories">Categories</a></li>
+            <li><a href="/sale">Sale</a></li>
+            <li><a href="/new-arrivals">New Arrivals</a></li>
+            <li><a href="/wishlist">Wishlist</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Customer Service</h4>
+          <ul>
+            <li><a href="/customer-service">Customer Service</a></li>
+            <li><a href="/shipping-info">Shipping Info</a></li>
+            <li><a href="/returns-exchanges">Returns &amp; Exchanges</a></li>
+            <li><a href="/tracking">Order Tracking</a></li>
+            <li><a href="/faqs">FAQs</a></li>
+            <li><a href="/size-guide">Size Guide</a></li>
+            <li><a href="/about-us">About Us</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <ul class="contact-list">
+            <li><i class="fas fa-map-marker-alt"></i> <span id="footer-address">Sudan, Khartum</span></li>
+            <li><i class="fas fa-phone"></i> <span id="footer-phone">+256 767 886 480</span></li>
+            <li><i class="fas fa-envelope"></i> <span id="footer-email">info@aishabeauty.com</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Newsletter</h4>
+          <p>Subscribe to get special offers and updates</p>
+          <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+            <input type="email" placeholder="Enter your email" required>
+            <button type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="footer-year">2026</span> <span id="footer-company">Aisha Beauty</span>. All rights reserved.</p>
+        <div class="footer-payments">
+          <i class="fab fa-cc-visa"></i>
+          <i class="fab fa-cc-mastercard"></i>
+          <i class="fab fa-paypal"></i>
+          <i class="fab fa-cc-amex"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/pages.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script>
+(function () {
+  const form = document.getElementById('contactForm');
+  const user = cpUser();
+  if (user) {
+    if (user.name) document.getElementById('cName').value = user.name;
+    if (user.email) document.getElementById('cEmail').value = user.email;
+    if (user.phone) document.getElementById('cPhone').value = user.phone;
+  }
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+      const res = await fetch(CP_API + '/support/contact', {
+        method: 'POST',
+        headers: cpAuthHeaders(),
+        body: JSON.stringify(cpFormData(form))
+      });
+      const data = await res.json();
+      if (res.ok) {
+        form.reset();
+        cpShowAlert('contactAlert', 'success', 'Thank you! Your message has been sent. Our team will reply as soon as possible.');
+      } else {
+        cpShowAlert('contactAlert', 'error', data.message || 'Could not send your message.');
+      }
+    } catch (error) {
+      cpShowAlert('contactAlert', 'error', 'Network error. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Message';
+    }
+  });
+})();
+</script>
+</body>
+</html>

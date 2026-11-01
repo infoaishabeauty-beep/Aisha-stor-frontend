@@ -44,14 +44,14 @@ document.addEventListener("DOMContentLoaded", function() {
   <div class="top-header">
     <div class="container">
       <div class="top-header-left">
-        <a href="#">Sell on Aisha Beauty</a>
-        <a href="#">Become a Supplier</a>
-        <a href="#">Help Center</a>
+        <a href="/sell-on-aisha-beauty">Sell on Aisha Beauty</a>
+        <a href="/become-a-supplier">Become a Supplier</a>
+        <a href="/help-center">Help Center</a>
       </div>
       <div class="top-header-right">
         <a href="#" class="location-display" onclick="event.preventDefault(); openLocationModal()"><i class="fas fa-map-marker-alt"></i> 🇸🇩 Sudan</a>
-        <a href="#"><i class="fas fa-envelope"></i> Messages</a>
-        <a href="#"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="/messages"><i class="fas fa-envelope"></i> Messages</a>
+        <a href="/notifications"><i class="fas fa-bell"></i> Notifications</a>
         <a href="/orders" id="nav-orders" style="display:none;"><i class="fas fa-box"></i> Orders</a>
         <a href="cart-login.html" id="user-icon-top">
           <i class="fas fa-user"></i> <span data-i18n="login">Login</span>
@@ -94,9 +94,9 @@ document.addEventListener("DOMContentLoaded", function() {
         </div>
 
         <div class="header-actions">
-          <a href="#" class="action-item">
+          <a href="/wishlist" class="action-item">
             <i class="fas fa-heart"></i>
-            <span>Wishlist</span>
+            <span>Wishlist</span><span id="wishlist-count" class="cart-badge" style="display:none;">0</span>
           </a>
           <a href="#" class="action-item cart-dropdown-trigger" onclick="viewCartProducts()">
             <i class="fas fa-shopping-cart"></i>
@@ -373,13 +373,14 @@ document.addEventListener("DOMContentLoaded", function() {
         <div class="footer-col">
           <h4>Customer Service</h4>
           <ul>
-            <li><a href="/page?page=shipping-info">Shipping Info</a></li>
-            <li><a href="/page?page=returns-exchanges">Returns & Exchanges</a></li>
-            <li><a href="/page?page=order-tracking">Order Tracking</a></li>
-            <li><a href="/page?page=faqs">FAQs</a></li>
-            <li><a href="/page?page=size-guide">Size Guide</a></li>
-            <li><a href="/page?page=about-us">About Us</a></li>
-            <li><a href="/page?page=contact">Contact</a></li>
+            <li><a href="/customer-service">Customer Service</a></li>
+            <li><a href="/shipping-info">Shipping Info</a></li>
+            <li><a href="/returns-exchanges">Returns & Exchanges</a></li>
+            <li><a href="/tracking">Order Tracking</a></li>
+            <li><a href="/faqs">FAQs</a></li>
+            <li><a href="/size-guide">Size Guide</a></li>
+            <li><a href="/about-us">About Us</a></li>
+            <li><a href="/contact">Contact</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -518,6 +519,7 @@ document.addEventListener("DOMContentLoaded", function() {
   <script src="js/language.js"></script>
   <script src="js/main.js"></script>
 <script src="js/amazon-enhance.js"></script>
+  <script src="js/wishlist.js"></script>
 </body>
 
 </html>

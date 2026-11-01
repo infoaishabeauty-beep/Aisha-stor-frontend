@@ -56,12 +56,17 @@
           <li><a href="#products" data-section="products"><i class="fas fa-tshirt"></i> Products</a></li>
           <li><a href="#orders" data-section="orders"><i class="fas fa-shopping-bag"></i> Orders</a></li>
           <li><a href="#customers" data-section="customers"><i class="fas fa-users"></i> Customers</a></li>
+          <li><a href="#messages" data-section="messages"><i class="fas fa-envelope"></i> Messages <span id="nav-msg-badge" style="display:none;background:#FFD700;color:#111;border-radius:10px;padding:0 7px;font-size:11px;margin-left:4px;"></span></a></li>
+          <li><a href="#suppliers" data-section="suppliers"><i class="fas fa-handshake"></i> Suppliers <span id="nav-sup-badge" style="display:none;background:#FFD700;color:#111;border-radius:10px;padding:0 7px;font-size:11px;margin-left:4px;"></span></a></li>
           <li><a href="#categories" data-section="categories"><i class="fas fa-tags"></i> Categories</a></li>
           <li><a href="#analytics" data-section="analytics"><i class="fas fa-chart-bar"></i> Analytics</a></li>
           <li><a href="#users" data-section="users" id="nav-users" style="display: none;"><i class="fas fa-user-cog"></i> Users</a></li>
           <li><a href="#account" data-section="account"><i class="fas fa-user-circle"></i> My Account</a></li>
           <li><a href="#settings" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
-          <li><a href="/"><i class="fas fa-store"></i> Back to Store</a></li>
+          <li><a href="/" target="_blank"><i class="fas fa-store"></i> Back to Store</a></li>
+          <li><a href="/help-center" target="_blank"><i class="fas fa-circle-question"></i> Help Center</a></li>
+          <li><a href="/customer-service" target="_blank"><i class="fas fa-headset"></i> Customer Service</a></li>
+          <li><a href="/contact" target="_blank"><i class="fas fa-envelope-open-text"></i> Contact Page</a></li>
         </ul>
       </nav>
     </aside>
@@ -150,6 +155,28 @@
               <h3>Delivered Orders</h3>
               <p class="stat-number" id="delivered-orders">0</p>
             </div>
+          </div>
+        </section>
+
+        <!-- Customer Pages -->
+        <section class="management-section">
+          <div class="section-header">
+            <h2>Customer Pages</h2>
+          </div>
+          <div class="store-pages-grid">
+            <a href="/wishlist" target="_blank"><i class="fas fa-heart"></i><span>Wishlist</span></a>
+            <a href="/messages" target="_blank"><i class="fas fa-envelope"></i><span>Messages</span></a>
+            <a href="/notifications" target="_blank"><i class="fas fa-bell"></i><span>Notifications</span></a>
+            <a href="/help-center" target="_blank"><i class="fas fa-circle-question"></i><span>Help Center</span></a>
+            <a href="/customer-service" target="_blank"><i class="fas fa-headset"></i><span>Customer Service</span></a>
+            <a href="/shipping-info" target="_blank"><i class="fas fa-truck"></i><span>Shipping Info</span></a>
+            <a href="/returns-exchanges" target="_blank"><i class="fas fa-rotate-left"></i><span>Returns &amp; Exchanges</span></a>
+            <a href="/faqs" target="_blank"><i class="fas fa-comments"></i><span>FAQs</span></a>
+            <a href="/size-guide" target="_blank"><i class="fas fa-ruler"></i><span>Size Guide</span></a>
+            <a href="/about-us" target="_blank"><i class="fas fa-store"></i><span>About Us</span></a>
+            <a href="/contact" target="_blank"><i class="fas fa-envelope-open-text"></i><span>Contact</span></a>
+            <a href="/sell-on-aisha-beauty" target="_blank"><i class="fas fa-bullhorn"></i><span>Sell on Aisha Beauty</span></a>
+            <a href="/become-a-supplier" target="_blank"><i class="fas fa-handshake"></i><span>Become a Supplier</span></a>
           </div>
         </section>
 
@@ -261,6 +288,58 @@
                 </tr>
               </thead>
               <tbody id="customers-table">
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- Messages Section -->
+      <section id="messages" class="content-section">
+        <section class="management-section">
+          <div class="section-header">
+            <h2>Customer Messages</h2>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Email</th>
+                  <th>Subject</th>
+                  <th>Topic</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="support-messages-table">
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- Suppliers Section -->
+      <section id="suppliers" class="content-section">
+        <section class="management-section">
+          <div class="section-header">
+            <h2>Supplier Applications</h2>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Business</th>
+                  <th>Contact</th>
+                  <th>Email</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="suppliers-table">
               </tbody>
             </table>
           </div>

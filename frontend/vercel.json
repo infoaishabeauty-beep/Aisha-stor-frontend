@@ -13,6 +13,22 @@
     { "source": "/profile", "destination": "/public/profile.html" },
     { "source": "/admin", "destination": "/public/admin.html" },
     { "source": "/order-success", "destination": "/public/order-success.html" },
+    { "source": "/orders", "destination": "/public/orders.html" },
+    { "source": "/payment", "destination": "/public/payment.html" },
+    { "source": "/tracking", "destination": "/public/tracking.html" },
+    { "source": "/wishlist", "destination": "/public/wishlist.html" },
+    { "source": "/sell-on-aisha-beauty", "destination": "/public/sell-on-aisha-beauty.html" },
+    { "source": "/become-a-supplier", "destination": "/public/become-a-supplier.html" },
+    { "source": "/help-center", "destination": "/public/help-center.html" },
+    { "source": "/messages", "destination": "/public/messages.html" },
+    { "source": "/notifications", "destination": "/public/notifications.html" },
+    { "source": "/customer-service", "destination": "/public/customer-service.html" },
+    { "source": "/shipping-info", "destination": "/public/shipping-info.html" },
+    { "source": "/returns-exchanges", "destination": "/public/returns-exchanges.html" },
+    { "source": "/faqs", "destination": "/public/faqs.html" },
+    { "source": "/size-guide", "destination": "/public/size-guide.html" },
+    { "source": "/about-us", "destination": "/public/about-us.html" },
+    { "source": "/contact", "destination": "/public/contact.html" },
     { "source": "/(.*)", "destination": "/public/$1" }
   ]
 }

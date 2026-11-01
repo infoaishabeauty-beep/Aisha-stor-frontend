@@ -228,6 +228,12 @@ body {
 .status.cancelled { background: #f8d7da; color: #721c24; }
 .status.low { background: #fff3cd; color: #856404; }
 .status.out { background: #f8d7da; color: #721c24; }
+.status.new { background: #fff3cd; color: #856404; }
+.status.read { background: #cce5ff; color: #004085; }
+.status.replied { background: #d4edda; color: #155724; }
+.status.closed { background: #f8d7da; color: #721c24; }
+.status.approved { background: #d4edda; color: #155724; }
+.status.rejected { background: #f8d7da; color: #721c24; }
 
 /* BUTTONS */
 .btn-action {
@@ -241,6 +247,8 @@ body {
 .btn-edit { background: gold; color: black; }
 .btn-delete { background: #dc3545; color: white; }
 .btn-view { background: black; color: gold; }
+.btn-approve { background: #28a745; color: white; }
+.btn-reject { background: #ffc107; color: #111; }
 
 /* CATEGORY BADGES */
 .category-badge {
@@ -913,3 +921,26 @@ body {
     justify-content: space-between;
   }
 }
+
+/* Customer pages quick links */
+.store-pages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+.store-pages-grid a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  color: #111;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color .2s, background .2s;
+}
+.store-pages-grid a i { color: #8a6d00; font-size: 15px; }
+.store-pages-grid a:hover { border-color: #FFD700; background: #fffdf0; }

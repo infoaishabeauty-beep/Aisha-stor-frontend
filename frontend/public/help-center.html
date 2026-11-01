@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Center - Aisha Beauty</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="cp-body">
+  <div class="top-header">
+    <div class="container">
+      <div class="top-header-left">
+        <a href="/sell-on-aisha-beauty">Sell on Aisha Beauty</a>
+        <a href="/become-a-supplier">Become a Supplier</a>
+        <a href="/help-center">Help Center</a>
+      </div>
+      <div class="top-header-right">
+        <a href="/messages"><i class="fas fa-envelope"></i> Messages</a>
+        <a href="/notifications"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="/orders" id="cp-orders-link" style="display:none;"><i class="fas fa-box"></i> Orders</a>
+        <a href="/cart-login" id="cp-login-link"><i class="fas fa-user"></i> Login</a>
+        <a href="/profile" id="cp-account-link" style="display:none;"><i class="fas fa-user-circle"></i> <span id="cp-user-name"></span></a>
+      </div>
+    </div>
+  </div>
+
+  <header class="main-header">
+    <div class="container">
+      <div class="header-main">
+        <div class="logo-section">
+          <a href="/" class="logo"><img src="images/LOGO.png" alt="Aisha Beauty" height="60"></a>
+        </div>
+        <nav class="cp-main-nav">
+          <a href="/">Home</a>
+          <a href="/shop">Shop</a>
+          <a href="/categories">Categories</a>
+          <a href="/new-arrivals">New Arrivals</a>
+          <a href="/sale">Sale</a>
+          <a href="/help-center">Help</a>
+        </nav>
+        <div class="header-actions">
+          <a href="/wishlist" class="action-item"><i class="fas fa-heart"></i><span>Wishlist</span><span id="cp-wishlist-count" class="cart-badge">0</span></a>
+          <a href="/cart-products" class="action-item"><i class="fas fa-shopping-cart"></i><span>Cart</span><span id="cp-cart-count" class="cart-badge">0</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-page">
+    <div class="cp-breadcrumb"><a href="/">Home</a> &rsaquo; <span>Help Center</span></div>
+    <section class="cp-hero">
+      <h1>How can we help?</h1>
+      <p>Find answers about orders, shipping, returns, sizing and your account. Search below or browse the topics.</p>
+      
+    </section>
+    
+    <section class="cp-section">
+      <div class="cp-search">
+        <input id="helpSearch" type="search" placeholder="Search help topics, e.g. returns, shipping, size">
+      </div>
+      <div class="cp-grid" id="helpGrid">
+        <div class="cp-card" data-help="track order tracking package status"><i class="fas fa-box cp-icon"></i><h3>Track your order</h3><p>Check the status of a recent order and follow your package.</p><a href="/tracking" class="cp-link">Track an order</a></div>
+        <div class="cp-card" data-help="shipping delivery cost time"><i class="fas fa-truck cp-icon"></i><h3>Shipping info</h3><p>Delivery times, costs and coverage for your area.</p><a href="/shipping-info" class="cp-link">Shipping details</a></div>
+        <div class="cp-card" data-help="returns exchanges refund"><i class="fas fa-rotate-left cp-icon"></i><h3>Returns &amp; exchanges</h3><p>How to return an item or exchange it for another size.</p><a href="/returns-exchanges" class="cp-link">Return policy</a></div>
+        <div class="cp-card" data-help="faq questions answers"><i class="fas fa-circle-question cp-icon"></i><h3>FAQs</h3><p>Quick answers to the questions we hear most often.</p><a href="/faqs" class="cp-link">Read FAQs</a></div>
+        <div class="cp-card" data-help="size guide measurements fit"><i class="fas fa-ruler cp-icon"></i><h3>Size guide</h3><p>Measurements to help you choose the right fit.</p><a href="/size-guide" class="cp-link">View size guide</a></div>
+        <div class="cp-card" data-help="contact message support email"><i class="fas fa-envelope cp-icon"></i><h3>Contact us</h3><p>Send a message and our support team will reply.</p><a href="/contact" class="cp-link">Contact support</a></div>
+        <div class="cp-card" data-help="messages account support replies"><i class="fas fa-comments cp-icon"></i><h3>Your messages</h3><p>View replies and conversations with our team.</p><a href="/messages" class="cp-link">Open messages</a></div>
+        <div class="cp-card" data-help="supplier sell partner business"><i class="fas fa-store cp-icon"></i><h3>Become a supplier</h3><p>Partner with Aisha Beauty and sell your products.</p><a href="/become-a-supplier" class="cp-link">Apply now</a></div>
+      </div>
+      <p id="helpEmpty" class="cp-empty" style="display:none;"><i class="fas fa-search"></i><h2>No topics found</h2><p>Try another keyword or <a href="/contact">contact us</a>.</p></p>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3 id="footer-store-name">Aisha Beauty</h3>
+          <p id="footer-tagline">Your trusted destination for premium fashion and lifestyle products.</p>
+          <div class="footer-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/shop">Shop</a></li>
+            <li><a href="/categories">Categories</a></li>
+            <li><a href="/sale">Sale</a></li>
+            <li><a href="/new-arrivals">New Arrivals</a></li>
+            <li><a href="/wishlist">Wishlist</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Customer Service</h4>
+          <ul>
+            <li><a href="/customer-service">Customer Service</a></li>
+            <li><a href="/shipping-info">Shipping Info</a></li>
+            <li><a href="/returns-exchanges">Returns &amp; Exchanges</a></li>
+            <li><a href="/tracking">Order Tracking</a></li>
+            <li><a href="/faqs">FAQs</a></li>
+            <li><a href="/size-guide">Size Guide</a></li>
+            <li><a href="/about-us">About Us</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact Info</h4>
+          <ul class="contact-list">
+            <li><i class="fas fa-map-marker-alt"></i> <span id="footer-address">Sudan, Khartum</span></li>
+            <li><i class="fas fa-phone"></i> <span id="footer-phone">+256 767 886 480</span></li>
+            <li><i class="fas fa-envelope"></i> <span id="footer-email">info@aishabeauty.com</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Newsletter</h4>
+          <p>Subscribe to get special offers and updates</p>
+          <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+            <input type="email" placeholder="Enter your email" required>
+            <button type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; <span id="footer-year">2026</span> <span id="footer-company">Aisha Beauty</span>. All rights reserved.</p>
+        <div class="footer-payments">
+          <i class="fab fa-cc-visa"></i>
+          <i class="fab fa-cc-mastercard"></i>
+          <i class="fab fa-paypal"></i>
+          <i class="fab fa-cc-amex"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/pages.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script>
+(function () {
+  const input = document.getElementById('helpSearch');
+  const cards = Array.from(document.querySelectorAll('#helpGrid .cp-card'));
+  const empty = document.getElementById('helpEmpty');
+  input.addEventListener('input', function () {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(function (card) {
+      const haystack = (card.textContent + ' ' + (card.dataset.help || '')).toLowerCase();
+      const match = !q || haystack.indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  });
+})();
+</script>
+</body>
+</html>

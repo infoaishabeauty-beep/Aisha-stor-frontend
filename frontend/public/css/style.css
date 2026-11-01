@@ -3595,3 +3595,26 @@ body.rtl .main-footer .container {
   left: 0;
   color: #999;
 }
+
+/* Wishlist heart on product cards */
+.product-card .wishlist-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 11;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: #333;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s, background 0.2s, color 0.2s;
+}
+.product-card .wishlist-btn:hover { transform: scale(1.1); background: #fff; }
+.product-card .wishlist-btn.active { background: #FFD700; color: #111; }

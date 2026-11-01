@@ -46,6 +46,7 @@ function showAdminPanel() {
 
   setupNavigation();
   loadDashboard();
+  loadAdminNotifications();
 }
 
 async function handleLogin(e) {
@@ -114,6 +115,8 @@ function switchSection(section) {
     products: 'Product Management',
     orders: 'Order Management',
     customers: 'Customer Management',
+    messages: 'Customer Messages',
+    suppliers: 'Supplier Applications',
     categories: 'Category Management',
     analytics: 'Analytics',
     users: 'User Management',
@@ -127,6 +130,8 @@ function switchSection(section) {
     case 'products': loadProducts(); break;
     case 'orders': loadOrders(); break;
     case 'customers': loadCustomers(); break;
+    case 'messages': loadMessages(); break;
+    case 'suppliers': loadSuppliers(); break;
     case 'categories': loadCategories(); break;
     case 'analytics': loadAnalytics(); break;
     case 'users': loadUsers(); break;
@@ -596,6 +601,225 @@ async function deleteCustomer(encodedEmail) {
 
 function viewCustomerOrders(email) {
   alert(`Order history for: ${email}`);
+}
+
+// ==================== MESSAGES ====================
+let adminMessages = [];
+
+function adminEsc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function loadAdminNotifications() {
+  try {
+    const response = await authFetch(`${API_BASE}/admin/notifications`);
+    if (!response.ok) return;
+    const data = await response.json();
+    const msgBadge = document.getElementById('nav-msg-badge');
+    const supBadge = document.getElementById('nav-sup-badge');
+    const newMessages = data.counts?.newMessages || 0;
+    const pendingSuppliers = data.counts?.pendingSuppliers || 0;
+    if (msgBadge) {
+      msgBadge.textContent = newMessages;
+      msgBadge.style.display = newMessages ? 'inline-block' : 'none';
+    }
+    if (supBadge) {
+      supBadge.textContent = pendingSuppliers;
+      supBadge.style.display = pendingSuppliers ? 'inline-block' : 'none';
+    }
+  } catch (error) {
+    console.error('Notification load failed:', error);
+  }
+}
+
+async function loadMessages() {
+  const tbody = document.getElementById('support-messages-table');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
+  try {
+    const response = await authFetch(`${API_BASE}/admin/messages`);
+    adminMessages = await response.json();
+    displayMessages(Array.isArray(adminMessages) ? adminMessages : []);
+  } catch (error) {
+    tbody.innerHTML = '<tr><td colspan="7">Error loading messages</td></tr>';
+  }
+}
+
+function displayMessages(messages) {
+  const tbody = document.getElementById('support-messages-table');
+  if (!tbody) return;
+  if (!messages.length) {
+    tbody.innerHTML = '<tr><td colspan="7">No customer messages yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = messages.map(msg => `
+    <tr>
+      <td>${adminEsc(msg.name)}</td>
+      <td>${adminEsc(msg.email)}</td>
+      <td>${adminEsc(msg.subject)}</td>
+      <td>${adminEsc(msg.category || 'general')}</td>
+      <td><span class="status ${adminEsc(msg.status)}">${adminEsc(msg.status)}</span></td>
+      <td>${new Date(msg.createdAt).toLocaleDateString()}</td>
+      <td>
+        <button class="btn-action btn-view" onclick="viewMessage('${msg._id}')" title="View"><i class="fas fa-eye"></i></button>
+        <button class="btn-action btn-edit" onclick="replyMessage('${msg._id}')" title="Reply"><i class="fas fa-reply"></i></button>
+        <button class="btn-action btn-delete" onclick="deleteMessage('${msg._id}')" title="Delete"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function viewMessage(id) {
+  const msg = adminMessages.find(item => item._id === id);
+  if (!msg) return;
+  alert(`From: ${msg.name} <${msg.email}>\nTopic: ${msg.category || 'general'}\nSubject: ${msg.subject}\n\n${msg.message}${msg.reply ? `\n\nReply sent:\n${msg.reply}` : ''}`);
+  if (msg.status === 'new') {
+    await setMessageStatus(id, 'read');
+  }
+}
+
+async function setMessageStatus(id, status) {
+  try {
+    const response = await authFetch(`${API_BASE}/admin/messages/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    if (response.ok) {
+      loadMessages();
+      loadAdminNotifications();
+    }
+  } catch (error) {
+    console.error('Error updating message:', error);
+  }
+}
+
+async function replyMessage(id) {
+  const msg = adminMessages.find(item => item._id === id);
+  if (!msg) return;
+  const reply = prompt(`Reply to ${msg.name} <${msg.email}>:`, msg.reply || '');
+  if (reply === null) return;
+  if (!reply.trim()) {
+    alert('Reply cannot be empty.');
+    return;
+  }
+  try {
+    const response = await authFetch(`${API_BASE}/admin/messages/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reply: reply.trim() })
+    });
+    if (response.ok) {
+      alert('Reply saved. The customer will see it in their Messages and Notifications.');
+      loadMessages();
+      loadAdminNotifications();
+    } else {
+      const data = await response.json().catch(() => ({}));
+      alert(data.message || 'Error saving reply');
+    }
+  } catch (error) {
+    alert('Error saving reply');
+  }
+}
+
+async function deleteMessage(id) {
+  if (!confirm('Delete this message permanently?')) return;
+  try {
+    const response = await authFetch(`${API_BASE}/admin/messages/${id}`, { method: 'DELETE' });
+    if (response.ok) {
+      loadMessages();
+      loadAdminNotifications();
+    } else {
+      alert('Error deleting message');
+    }
+  } catch (error) {
+    alert('Error deleting message');
+  }
+}
+
+// ==================== SUPPLIERS ====================
+let adminSuppliers = [];
+
+async function loadSuppliers() {
+  const tbody = document.getElementById('suppliers-table');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7">Loading...</td></tr>';
+  try {
+    const response = await authFetch(`${API_BASE}/admin/suppliers`);
+    adminSuppliers = await response.json();
+    displaySuppliers(Array.isArray(adminSuppliers) ? adminSuppliers : []);
+  } catch (error) {
+    tbody.innerHTML = '<tr><td colspan="7">Error loading applications</td></tr>';
+  }
+}
+
+function displaySuppliers(suppliers) {
+  const tbody = document.getElementById('suppliers-table');
+  if (!tbody) return;
+  if (!suppliers.length) {
+    tbody.innerHTML = '<tr><td colspan="7">No supplier applications yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = suppliers.map(item => `
+    <tr>
+      <td>${adminEsc(item.businessName)}</td>
+      <td>${adminEsc(item.name)}${item.phone ? `<br><small>${adminEsc(item.phone)}</small>` : ''}</td>
+      <td>${adminEsc(item.email)}</td>
+      <td>${adminEsc(item.category || '-')}</td>
+      <td><span class="status ${adminEsc(item.status)}">${adminEsc(item.status)}</span></td>
+      <td>${new Date(item.createdAt).toLocaleDateString()}</td>
+      <td>
+        <button class="btn-action btn-view" onclick="viewSupplier('${item._id}')" title="View"><i class="fas fa-eye"></i></button>
+        <button class="btn-action btn-approve" onclick="updateSupplierStatus('${item._id}', 'approved')" title="Approve"><i class="fas fa-check"></i></button>
+        <button class="btn-action btn-reject" onclick="updateSupplierStatus('${item._id}', 'rejected')" title="Reject"><i class="fas fa-xmark"></i></button>
+        <button class="btn-action btn-delete" onclick="deleteSupplier('${item._id}')" title="Delete"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function viewSupplier(id) {
+  const item = adminSuppliers.find(s => s._id === id);
+  if (!item) return;
+  alert(`Business: ${item.businessName}\nContact: ${item.name}\nEmail: ${item.email}\nPhone: ${item.phone || '-'}\nCity: ${item.city || '-'}\nCategory: ${item.category || '-'}\nWebsite: ${item.website || '-'}\nStatus: ${item.status}\n\n${item.message || 'No additional details.'}`);
+}
+
+async function updateSupplierStatus(id, status) {
+  try {
+    const response = await authFetch(`${API_BASE}/admin/suppliers/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    if (response.ok) {
+      loadSuppliers();
+      loadAdminNotifications();
+    } else {
+      alert('Error updating application');
+    }
+  } catch (error) {
+    alert('Error updating application');
+  }
+}
+
+async function deleteSupplier(id) {
+  if (!confirm('Delete this supplier application permanently?')) return;
+  try {
+    const response = await authFetch(`${API_BASE}/admin/suppliers/${id}`, { method: 'DELETE' });
+    if (response.ok) {
+      loadSuppliers();
+      loadAdminNotifications();
+    } else {
+      alert('Error deleting application');
+    }
+  } catch (error) {
+    alert('Error deleting application');
+  }
 }
 
 // ==================== CATEGORIES ====================
