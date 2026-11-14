@@ -13,7 +13,6 @@
 
         .cart-page-wrapper {
             padding: 40px 0;
-            min-height: calc(100vh - 200px);
         }
 
         .breadcrumb {
@@ -368,37 +367,6 @@
             margin-bottom: 25px;
         }
 
-        .user-info {
-            background: linear-gradient(135deg, #FFD700 0%, #e6c200 100%);
-            padding: 15px 20px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
-        }
-
-        .user-info span {
-            color: #000;
-            font-weight: 500;
-        }
-
-        .logout-btn {
-            color: #333;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 8px 15px;
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 6px;
-            transition: all 0.3s ease;
-        }
-
-        .logout-btn:hover {
-            background: #fff;
-        }
-
         @media (max-width: 992px) {
             .cart-wrapper {
                 grid-template-columns: 1fr;
@@ -615,11 +583,6 @@
         <div class="container">
             <nav class="breadcrumb">Home > <span>Cart</span></nav>
 
-            <div class="user-info" id="userInfo" style="display: none;">
-                <span><i class="fas fa-user"></i> Logged in as: <strong id="userName"></strong></span>
-                <a href="#" class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
-            </div>
-
             <div id="cartContent"></div>
         </div>
     </main>
@@ -696,6 +659,7 @@
                                     <img src="${item.image || 'images/1.jpg'}" alt="${item.name}" onerror="this.parentElement.innerHTML='<i class=\\'fas fa-image\\' style=\\'font-size:30px;color:#ddd;display:flex;align-items:center;justify-content:center;width:100%;height:100%\\'></i>'">
                                 </div>
                                 <span class="prod-name">${item.name}</span>
+                                ${(item.variantLabel || item.size) ? `<span class="prod-variant" style="display:block; color:#777; font-size:12px;">${item.variantLabel || ('Size: ' + item.size)}</span>` : ''}
                             </div>
                         </td>
                         <td data-label="Price" class="price-cell">$${item.price.toFixed(2)}</td>
@@ -867,7 +831,18 @@
                             address: buyer.address || localStorage.getItem('userAddress') || ''
                         },
                         items: cart.map(function(item) {
-                            return { productId: item.id, name: item.name, price: item.price, quantity: item.qty, image: item.image };
+                            return {
+                                productId: item.productId || item.id,
+                                name: item.name,
+                                price: item.price,
+                                quantity: item.qty,
+                                image: item.image,
+                                size: item.size || '',
+                                color: item.color || '',
+                                fit: item.fit || '',
+                                length: item.length || '',
+                                variantLabel: item.variantLabel || ''
+                            };
                         }),
                         tax: tax,
                         shipping: shipping,

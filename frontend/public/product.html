@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - Aisha Beauty</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script src="js/location.js"></script>
+<style>
+  .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .footer-bottom-links { display: flex; gap: 20px; }
+  .footer-bottom-links a { color: #ccc; font-size: 13px; text-decoration: none; }
+  .footer-bottom-links a:hover { color: #FFD700; }
+.location-display { color: #ccc; font-size: 13px; text-decoration: none; margin-right: 10px; }
+  .location-display:hover { color: #FFD700; }
+  .location-modal-content { max-width: 420px; }
+  .location-modal-content h3 { margin-bottom: 5px; }
+  .location-modal-content p { color: #888; font-size: 13px; margin-bottom: 15px; }
+  .location-list { max-height: 320px; overflow-y: auto; }
+  .location-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; border-radius: 6px; transition: background 0.2s; }
+  .location-option:hover { background: rgba(255,215,0,0.1); }
+  .location-option.active { background: rgba(255,215,0,0.15); border: 1px solid #FFD700; }
+  .location-flag { font-size: 22px; }
+  .location-name-option { font-weight: 600; flex: 1; }
+  .location-name-ar { color: #888; font-size: 13px; }
+  .location-check { color: #FFD700; }
+  .detect-btn { display: block; width: 100%; padding: 8px; margin: 10px 0; background: rgba(255,215,0,0.1); border: 1px dashed #FFD700; border-radius: 6px; color: #FFD700; font-size: 13px; cursor: pointer; text-align: center; }
+  .detect-btn:hover { background: rgba(255,215,0,0.2); }
+  .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/product-detail.css">
+</head>
+
+<body>
+  <!-- Top Header -->
+  <div class="top-header">
+    <div class="container">
+      <div class="top-header-left">
+        <a href="/sell-on-aisha-beauty">Sell on Aisha Beauty</a>
+        <a href="/become-a-supplier">Become a Supplier</a>
+        <a href="/help-center">Help Center</a>
+      </div>
+      <div class="top-header-right">
+        <a href="/messages"><i class="fas fa-envelope"></i> Messages</a>
+        <a href="/notifications"><i class="fas fa-bell"></i> Notifications</a>
+        <a href="/orders" id="nav-orders" style="display:none;"><i class="fas fa-box"></i> Orders</a>
+        <a href="cart-login.html" id="user-icon-top">
+          <i class="fas fa-user"></i> <span data-i18n="login">Login</span>
+        </a>
+        <a href="/profile" id="user-menu-top" style="display: none;" class="user-logged-in">
+          <i class="fas fa-user-circle"></i> <span id="user-name-top"></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="main-header">
+    <div class="container">
+      <div class="header-main">
+        <div class="logo-section">
+          <a href="/" class="logo">
+            <img src="images/LOGO.png" alt="Aisha Beauty" height="60">
+          </a>
+        </div>
+
+        <div class="search-section">
+          <div class="search-box">
+            <div class="search-dropdown">
+              <span id="search-category">Products</span>
+              <i class="fas fa-chevron-down"></i>
+            </div>
+            <input type="text" id="search-input" placeholder="Search products...">
+            <button class="search-btn" onclick="performSearch()">
+              <i class="fas fa-search"></i> Search
+            </button>
+          </div>
+          <div class="search-suggestions">
+            <span>Popular:</span>
+            <a href="shop.html?category=women">Women's Fashion</a>
+            <a href="shop.html?category=men">Men's Clothing</a>
+            <a href="shop.html?category=accessories">Accessories</a>
+            <a href="shop.html?category=perfumes">Perfumes</a>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="/wishlist" class="action-item">
+            <i class="fas fa-heart"></i>
+            <span>Wishlist</span><span id="wishlist-count" class="cart-badge" style="display:none;">0</span>
+          </a>
+          <a href="#" class="action-item cart-dropdown-trigger" onclick="viewCartProducts()">
+            <i class="fas fa-shopping-cart"></i>
+            <span>Cart</span>
+            <span id="cart-count" class="cart-badge">0</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Mobile Navigation -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-close" onclick="toggleMobileMenu()">&times;</button>
+    <ul class="mobile-nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/shop" class="active">Shop</a></li>
+      <li><a href="/categories">Categories</a></li>
+      <li><a href="/new-arrivals">New Arrivals</a></li>
+      <li><a href="/sale">Sale</a></li>
+    </ul>
+    <div class="mobile-nav-actions">
+      <a href="#" onclick="viewCartProducts(); toggleMobileMenu();"><i class="fas fa-shopping-cart"></i> Cart</a>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div id="breadcrumb" class="breadcrumb container"></div>
+
+<nav class="main-nav">
+    <div class="container">
+      <div class="nav-main">
+        <div class="categories-menu">
+          <button class="categories-btn">
+            <i class="fas fa-bars"></i>
+            <span>Categories</span>
+          </button>
+          <div class="categories-dropdown">
+            <a href="shop.html?category=men"><i class="fas fa-male"></i> Men's Fashion <i
+                class="fas fa-chevron-right"></i></a>
+            <a href="shop.html?category=women"><i class="fas fa-female"></i> Women's Fashion <i
+                class="fas fa-chevron-right"></i></a>
+            <a href="shop.html?category=kids"><i class="fas fa-child"></i> Kids Fashion <i
+                class="fas fa-chevron-right"></i></a>
+            <a href="shop.html?category=accessories"><i class="fas fa-gem"></i> Accessories <i
+                class="fas fa-chevron-right"></i></a>
+            <a href="shop.html?category=perfumes"><i class="fas fa-spray-can"></i> Perfumes <i
+                class="fas fa-chevron-right"></i></a>
+          </div>
+        </div>
+        <ul class="nav-links-main">
+          <li><a href="/" data-i18n="home">Home</a></li>
+          <li><a href="/shop" class="active" data-i18n="shop">Shop</a></li>
+          <li><a href="/categories" data-i18n="categories">Categories</a></li>
+          <li><a href="/new-arrivals" data-i18n="newArrivals">New Arrivals</a></li>
+          <li><a href="/sale" data-i18n="sale">Sale</a></li>
+          <li><a href="#">Bulk Orders</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+  <section class="product-detail-page">
+    <div class="container">
+      <div class="pd-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/shop">Shop</a>
+        <span>/</span>
+        <span id="pd-breadcrumb-name">Product</span>
+      </div>
+      <div id="product-detail">
+        <div class="pd-loading"><i class="fas fa-spinner fa-spin"></i> Loading product...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3 id="footer-store-name">Aisha Beauty</h3>
+          <p id="footer-tagline">Your trusted destination for premium fashion and lifestyle products.</p>
+          <div class="footer-social" id="footer-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="quickLinks">Quick Links</h4>
+          <ul>
+            <li><a href="/" data-i18n="home">Home</a></li>
+            <li><a href="/shop" data-i18n="shop">Shop</a></li>
+            <li><a href="/categories" data-i18n="categories">Categories</a></li>
+            <li><a href="/sale">Sale</a></li>
+            <li><a href="/new-arrivals">New Arrivals</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Customer Service</h4>
+          <ul>
+            <li><a href="/customer-service">Customer Service</a></li>
+            <li><a href="/shipping-info">Shipping Info</a></li>
+            <li><a href="/returns-exchanges">Returns & Exchanges</a></li>
+            <li><a href="/tracking">Order Tracking</a></li>
+            <li><a href="/faqs">FAQs</a></li>
+            <li><a href="/size-guide">Size Guide</a></li>
+            <li><a href="/about-us">About Us</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="contactInfo">Contact Info</h4>
+          <ul class="contact-list">
+            <li><i class="fas fa-map-marker-alt"></i> <span id="footer-address">Sudan, Khartum</span></li>
+            <li><i class="fas fa-phone"></i> <span id="footer-phone">+256 767 886 480</span></li>
+            <li><i class="fas fa-envelope"></i> <span id="footer-email">info@aishabeauty.com</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Newsletter</h4>
+          <p>Subscribe to get special offers and updates</p>
+          <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+            <input type="email" placeholder="Enter your email">
+            <button type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-bottom-links">
+          <a href="#" onclick="event.preventDefault(); setLanguage(currentLang === 'en' ? 'ar' : 'en')"><i class="fas fa-globe"></i> <span id="footer-lang-label">English</span></a>
+          <a href="#" onclick="event.preventDefault(); openLocationModal()"><i class="fas fa-map-marker-alt"></i> <span class="location-name">Sudan</span></a>
+        </div>
+        <div class="ship-notice" style="font-size:12px;color:#aaa;"></div>
+        <p>&copy; <span id="footer-year">2024</span> <span id="footer-company">Aisha Beauty</span>. <span data-i18n="allRightsReserved">All rights reserved.</span></p>
+        <div class="footer-payments">
+          <i class="fab fa-cc-visa"></i>
+          <i class="fab fa-cc-mastercard"></i>
+          <i class="fab fa-cc-paypal"></i>
+          <i class="fab fa-cc-amex"></i>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="pd-lightbox" class="pd-lightbox" aria-hidden="true" role="dialog" aria-label="Product photo viewer">
+    <button type="button" class="pd-lightbox-close" id="pd-lightbox-close" aria-label="Close photo">&times;</button>
+    <button type="button" class="pd-lightbox-nav pd-lightbox-prev" id="pd-lightbox-prev" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button>
+    <img id="pd-lightbox-img" src="" alt="">
+    <button type="button" class="pd-lightbox-nav pd-lightbox-next" id="pd-lightbox-next" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button>
+    <div class="pd-lightbox-counter"><span id="pd-lightbox-current">1</span> / <span id="pd-lightbox-total">1</span></div>
+  </div>
+
+  <script src="js/language.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script>
+    let pdProduct = null;
+    let pdImages = [];
+    let pdSelectedSize = '';
+    let pdSelectedColor = '';
+    let pdSelectedFit = '';
+    let pdSelectedLength = '';
+    let pdSelectedImage = '';
+    let pdCurrentIndex = 0;
+    let pdSettings = null;
+    let pdQty = 1;
+
+    function pdMoney(value) {
+      return '$' + (Number(value) || 0).toFixed(2);
+    }
+
+    function pdEscape(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function pdPrice(product) {
+      if (product.onSale && product.discount > 0) {
+        return product.price * (1 - product.discount / 100);
+      }
+      return product.price;
+    }
+
+    function pdStock(product) {
+      if (product.stock > 5) return { text: 'In Stock (' + product.stock + ')', className: 'in-stock' };
+      if (product.stock > 0) return { text: 'Low Stock (' + product.stock + ')', className: 'low-stock' };
+      return { text: 'Out of Stock', className: 'out-of-stock' };
+    }
+
+    function pdOptionBlock(label, values, groupKey) {
+      if (!Array.isArray(values) || !values.length) return '';
+      return `
+        <div class="pd-option">
+          <div class="pd-option-label">${pdEscape(label)}</div>
+          <div class="pd-sizes pd-choice-group" data-option-group="${groupKey}">
+            ${values.map(value => `<button type="button" class="pd-size-btn" data-value="${pdEscape(value)}">${pdEscape(value)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', initProductDetailPage);
+
+    async function initProductDetailPage() {
+      const root = document.getElementById('product-detail');
+      if (!root) return;
+
+      const id = new URLSearchParams(window.location.search).get('id');
+      if (!id) {
+        root.innerHTML = '<div class="pd-error"><h2>Product not found</h2><p>Please choose a product from the shop.</p><a class="pd-add-btn" style="display:inline-block;width:auto;margin-top:16px;text-decoration:none" href="/shop">Back to Shop</a></div>';
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`);
+        if (!response.ok) throw new Error('Product not found');
+        pdProduct = await response.json();
+        pdImages = (Array.isArray(pdProduct.images) && pdProduct.images.length ? pdProduct.images : ['images/1.jpg']).filter(Boolean);
+        pdSelectedImage = pdImages[0];
+        renderProductDetail(pdProduct);
+        loadShippingTax(pdProduct);
+        loadRelatedProducts(pdProduct);
+      } catch (error) {
+        root.innerHTML = '<div class="pd-error"><h2>Product not found</h2><p>The product may have been removed or is unavailable.</p><a class="pd-add-btn" style="display:inline-block;width:auto;margin-top:16px;text-decoration:none" href="/shop">Back to Shop</a></div>';
+      }
+    }
+
+    function renderProductDetail(product) {
+      const root = document.getElementById('product-detail');
+      const price = pdPrice(product);
+      const stock = pdStock(product);
+      const sizes = Array.isArray(product.sizes) ? product.sizes : [];
+      const colors = Array.isArray(product.colors) ? product.colors : [];
+      const fits = Array.isArray(product.fits) ? product.fits : [];
+      const lengths = Array.isArray(product.lengths) ? product.lengths : [];
+      const hasSale = product.onSale && product.discount > 0;
+      const description = product.description || 'Premium fashion item from Aisha Beauty.';
+
+      document.title = product.name + ' - Aisha Beauty';
+      const crumb = document.getElementById('pd-breadcrumb-name');
+      if (crumb) crumb.textContent = product.name;
+
+      root.innerHTML = `
+        <div class="pd-grid">
+          <div class="pd-gallery">
+            <div class="pd-thumbs" id="pd-thumbs">
+              ${pdImages.map((src, index) => `
+                <button type="button" class="pd-thumb ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="View photo ${index + 1}">
+                  <img src="${pdEscape(src)}" alt="${pdEscape(product.name)} photo ${index + 1}">
+                </button>
+              `).join('')}
+            </div>
+            <div class="pd-main-image">
+              <button type="button" class="pd-zoom-btn" aria-label="Open full screen photo"><i class="fas fa-expand"></i></button>
+              <img id="pd-main-img" src="${pdEscape(pdImages[0])}" alt="${pdEscape(product.name)}">
+            </div>
+          </div>
+
+          <div class="pd-info">
+            <span class="pd-category">${pdEscape(product.category || 'other')}</span>
+            <h1>${pdEscape(product.name)}</h1>
+            <div class="pd-price-row">
+              <span class="pd-price">${pdMoney(price)}</span>
+              ${hasSale ? `<span class="pd-old-price">${pdMoney(product.price)}</span><span class="pd-discount">-${product.discount}%</span>` : ''}
+            </div>
+            <p class="pd-stock ${stock.className}">${stock.text}</p>
+            <p class="pd-description">${pdEscape(description)}</p>
+
+            ${sizes.length ? `
+              <div class="pd-option">
+                <div class="pd-option-label">Size</div>
+                <div class="pd-sizes" id="pd-sizes">
+                  ${sizes.map(size => `<button type="button" class="pd-size-btn" data-size="${pdEscape(size)}">${pdEscape(size)}</button>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${pdOptionBlock('Color', colors, 'color')}
+            ${pdOptionBlock('Fit', fits, 'fit')}
+            ${pdOptionBlock('Length', lengths, 'length')}
+
+            <div class="pd-option">
+              <div class="pd-option-label">Quantity</div>
+              <div class="pd-qty">
+                <button type="button" id="pd-qty-minus" aria-label="Decrease quantity">-</button>
+                <span id="pd-qty-value">1</span>
+                <button type="button" id="pd-qty-plus" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <div class="pd-actions">
+              <button type="button" class="pd-add-btn" id="pd-add-cart" ${product.stock <= 0 ? 'disabled' : ''}>
+                ${product.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
+              </button>
+              <button type="button" class="pd-wish-btn" id="pd-wish" aria-label="Add to wishlist">
+                <i class="far fa-heart"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pd-details">
+          <h2>Product Details</h2>
+          <div class="pd-detail-grid">
+            <div><span>Category</span><strong>${pdEscape(product.category || 'other')}</strong></div>
+            <div><span>Availability</span><strong>${stock.text}</strong></div>
+            <div><span>Available Sizes</span><strong>${sizes.length ? pdEscape(sizes.join(', ')) : 'One Size'}</strong></div>
+            ${colors.length ? `<div><span>Colors</span><strong>${pdEscape(colors.join(', '))}</strong></div>` : ''}
+            ${fits.length ? `<div><span>Fit</span><strong>${pdEscape(fits.join(', '))}</strong></div>` : ''}
+            ${lengths.length ? `<div><span>Length</span><strong>${pdEscape(lengths.join(', '))}</strong></div>` : ''}
+            <div><span>Product ID</span><strong>${pdEscape(product._id || '')}</strong></div>
+          </div>
+          <p>${pdEscape(description)}</p>
+        </div>
+
+
+        <div class="pd-shipping" id="pd-shipping">
+          <h2>Tax &amp; Shipping</h2>
+          <div class="pd-shipping-grid">
+            <div>
+              <i class="fas fa-truck"></i>
+              <span>Shipping</span>
+              <strong id="pd-shipping-cost">Calculated at checkout</strong>
+              <small id="pd-shipping-note">Delivery calculated by location</small>
+            </div>
+            <div>
+              <i class="fas fa-receipt"></i>
+              <span>Tax</span>
+              <strong id="pd-tax-rate">Calculated at checkout</strong>
+              <small id="pd-tax-note">Tax applied at checkout</small>
+            </div>
+            <div>
+              <i class="fas fa-clock"></i>
+              <span>Delivery</span>
+              <strong>3-7 business days</strong>
+              <small>After order confirmation</small>
+            </div>
+            <div>
+              <i class="fas fa-rotate-left"></i>
+              <span>Returns</span>
+              <strong>14 days</strong>
+              <small>See returns &amp; exchanges policy</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="pd-related" id="pd-related"></div>
+      `;
+
+      bindProductDetailEvents(product, price, stock);
+    }
+
+    function bindProductDetailEvents(product, price, stock) {
+      const mainImageBox = document.querySelector('.pd-main-image');
+      const thumbs = document.querySelectorAll('.pd-thumb');
+      if (mainImageBox) {
+        mainImageBox.addEventListener('click', function() {
+          openLightbox(pdCurrentIndex);
+        });
+      }
+      thumbs.forEach(thumb => {
+        thumb.addEventListener('click', function() {
+          setMainImage(Number(this.dataset.index));
+        });
+      });
+
+      const lightbox = document.getElementById('pd-lightbox');
+      const lightboxImg = document.getElementById('pd-lightbox-img');
+      const lightboxClose = document.getElementById('pd-lightbox-close');
+      const lightboxPrev = document.getElementById('pd-lightbox-prev');
+      const lightboxNext = document.getElementById('pd-lightbox-next');
+
+      if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+      if (lightboxPrev) {
+        lightboxPrev.addEventListener('click', function(e) {
+          e.stopPropagation();
+          showLightbox(pdCurrentIndex - 1);
+        });
+      }
+      if (lightboxNext) {
+        lightboxNext.addEventListener('click', function(e) {
+          e.stopPropagation();
+          showLightbox(pdCurrentIndex + 1);
+        });
+      }
+      if (lightbox) {
+        lightbox.addEventListener('click', function(e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+      document.addEventListener('keydown', function(e) {
+        if (!lightbox || !lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') showLightbox(pdCurrentIndex - 1);
+        if (e.key === 'ArrowRight') showLightbox(pdCurrentIndex + 1);
+      });
+      if (lightboxImg) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        lightboxImg.addEventListener('touchstart', function(e) {
+          const touch = e.changedTouches[0];
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+        }, { passive: true });
+        lightboxImg.addEventListener('touchend', function(e) {
+          const touch = e.changedTouches[0];
+          const deltaX = touch.clientX - touchStartX;
+          const deltaY = touch.clientY - touchStartY;
+          if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            showLightbox(pdCurrentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }, { passive: true });
+      }
+
+      const sizeButtons = document.querySelectorAll('#pd-sizes .pd-size-btn');
+      sizeButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          sizeButtons.forEach(item => item.classList.remove('selected'));
+          this.classList.add('selected');
+          pdSelectedSize = this.dataset.size;
+        });
+      });
+
+      document.querySelectorAll('.pd-choice-group').forEach(group => {
+        const groupName = group.dataset.optionGroup;
+        const buttons = group.querySelectorAll('.pd-size-btn');
+        buttons.forEach(button => {
+          button.addEventListener('click', function() {
+            buttons.forEach(item => item.classList.remove('selected'));
+            this.classList.add('selected');
+            const value = this.dataset.value;
+            if (groupName === 'color') pdSelectedColor = value;
+            if (groupName === 'fit') pdSelectedFit = value;
+            if (groupName === 'length') pdSelectedLength = value;
+          });
+        });
+      });
+
+      const minus = document.getElementById('pd-qty-minus');
+      const plus = document.getElementById('pd-qty-plus');
+      const qtyValue = document.getElementById('pd-qty-value');
+      const maxQty = product.stock > 0 ? product.stock : 9999;
+
+      function updateQty(next) {
+        pdQty = Math.max(1, Math.min(next, maxQty));
+        if (qtyValue) qtyValue.textContent = pdQty;
+      }
+
+      if (minus) minus.addEventListener('click', () => updateQty(pdQty - 1));
+      if (plus) plus.addEventListener('click', () => updateQty(pdQty + 1));
+
+      const addBtn = document.getElementById('pd-add-cart');
+      if (addBtn) {
+        addBtn.addEventListener('click', function() {
+          if (stock.className === 'out-of-stock') return;
+          if (sizeButtons.length && !pdSelectedSize) {
+            if (typeof showToast === 'function') showToast('Please select a size');
+            return;
+          }
+          if (document.querySelectorAll('[data-option-group="color"] .pd-size-btn').length && !pdSelectedColor) {
+            if (typeof showToast === 'function') showToast('Please select a color');
+            return;
+          }
+          if (document.querySelectorAll('[data-option-group="fit"] .pd-size-btn').length && !pdSelectedFit) {
+            if (typeof showToast === 'function') showToast('Please select a fit');
+            return;
+          }
+          if (document.querySelectorAll('[data-option-group="length"] .pd-size-btn').length && !pdSelectedLength) {
+            if (typeof showToast === 'function') showToast('Please select a length');
+            return;
+          }
+          if (typeof addToCart === 'function') {
+            addToCart(product._id, product.name, price, pdSelectedImage || pdImages[0], pdSelectedSize || null, pdQty, {
+              color: pdSelectedColor || null,
+              fit: pdSelectedFit || null,
+              length: pdSelectedLength || null
+            });
+          }
+        });
+      }
+
+      const wishBtn = document.getElementById('pd-wish');
+      function refreshWishlistButton() {
+        if (!wishBtn) return;
+        const active = typeof wlIsIn === 'function' && wlIsIn(product._id);
+        wishBtn.classList.toggle('active', !!active);
+        wishBtn.innerHTML = '<i class="' + (active ? 'fas' : 'far') + ' fa-heart"></i>';
+        wishBtn.title = active ? 'Remove from wishlist' : 'Add to wishlist';
+      }
+
+      if (wishBtn) {
+        refreshWishlistButton();
+        wishBtn.addEventListener('click', function() {
+          if (typeof wlToggle !== 'function') return;
+          const added = wlToggle({
+            id: product._id,
+            name: product.name,
+            price: price,
+            image: pdSelectedImage || pdImages[0]
+          });
+          refreshWishlistButton();
+          if (typeof showToast === 'function') showToast(added ? 'Added to wishlist' : 'Removed from wishlist');
+        });
+      }
+    }
+
+    function setMainImage(index) {
+      if (!pdImages.length) return;
+      const safeIndex = (index + pdImages.length) % pdImages.length;
+      pdCurrentIndex = safeIndex;
+      pdSelectedImage = pdImages[safeIndex];
+      const mainImage = document.getElementById('pd-main-img');
+      if (mainImage) mainImage.src = pdSelectedImage;
+      document.querySelectorAll('.pd-thumb').forEach(function(thumb, thumbIndex) {
+        thumb.classList.toggle('active', thumbIndex === safeIndex);
+      });
+    }
+
+    function openLightbox(index) {
+      if (!pdImages.length) return;
+      const box = document.getElementById('pd-lightbox');
+      if (!box) return;
+      showLightbox(index);
+      box.classList.add('open');
+      box.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const box = document.getElementById('pd-lightbox');
+      if (!box) return;
+      box.classList.remove('open');
+      box.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    function showLightbox(index) {
+      if (!pdImages.length) return;
+      const safeIndex = (index + pdImages.length) % pdImages.length;
+      setMainImage(safeIndex);
+      const img = document.getElementById('pd-lightbox-img');
+      const current = document.getElementById('pd-lightbox-current');
+      const total = document.getElementById('pd-lightbox-total');
+      if (img) {
+        img.src = pdImages[safeIndex];
+        img.alt = (pdProduct ? pdProduct.name : 'Product') + ' photo ' + (safeIndex + 1);
+      }
+      if (current) current.textContent = safeIndex + 1;
+      if (total) total.textContent = pdImages.length;
+    }
+
+    async function loadShippingTax(product) {
+      try {
+        const response = await fetch(`${API_BASE}/settings/public`);
+        if (response.ok) pdSettings = await response.json();
+      } catch (error) {
+        pdSettings = null;
+      }
+      updateShippingDisplay(product);
+    }
+
+    function updateShippingDisplay(product) {
+      const settings = pdSettings || {};
+      const taxRate = Number(settings.taxRate) || 0;
+      const shippingCost = Number(settings.shippingCost) || 0;
+      const freeThreshold = Number(settings.freeShippingThreshold) || 0;
+      const price = pdPrice(product);
+      const taxAmount = price * taxRate / 100;
+
+      const shipCost = document.getElementById('pd-shipping-cost');
+      const shipNote = document.getElementById('pd-shipping-note');
+      const taxRateEl = document.getElementById('pd-tax-rate');
+      const taxNote = document.getElementById('pd-tax-note');
+
+      if (shipCost) shipCost.textContent = shippingCost > 0 ? pdMoney(shippingCost) : 'Free';
+      if (shipNote) shipNote.textContent = freeThreshold > 0
+        ? ('Free shipping on orders over ' + pdMoney(freeThreshold))
+        : 'Shipping calculated at checkout';
+      if (taxRateEl) taxRateEl.textContent = taxRate > 0 ? taxRate + '%' : 'No tax';
+      if (taxNote) taxNote.textContent = taxRate > 0
+        ? ('About ' + pdMoney(taxAmount) + ' tax on this item')
+        : 'Tax calculated at checkout';
+    }
+
+    async function loadRelatedProducts(product) {
+      const container = document.getElementById('pd-related');
+      if (!container) return;
+
+      try {
+        const response = await fetch(`${API_BASE}/products`);
+        const products = await response.json();
+        const related = products
+          .filter(item => String(item._id) !== String(product._id) && item.category === product.category)
+          .slice(0, 4);
+
+        if (!related.length) return;
+
+        container.innerHTML = `
+          <h2>Related Products</h2>
+          <div class="pd-related-grid">
+            ${related.map(item => {
+              const image = item.images && item.images[0] ? item.images[0] : 'images/1.jpg';
+              return `
+                <a class="pd-related-card" href="product.html?id=${encodeURIComponent(item._id)}">
+                  <img src="${pdEscape(image)}" alt="${pdEscape(item.name)}">
+                  <h3>${pdEscape(item.name)}</h3>
+                  <div>${pdMoney(pdPrice(item))}</div>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } catch (error) {
+        container.innerHTML = '';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -83,7 +83,8 @@ function cpUpdateHeader() {
   if (token && user) {
     if (loginLink) loginLink.style.display = 'none';
     if (accountLink) accountLink.style.display = 'inline-flex';
-    if (userName) userName.textContent = user.name || user.email || 'Account';
+    if (userName) userName.style.display = 'none';
+    if (typeof wlApplyTopAvatar === 'function') wlApplyTopAvatar(user);
     if (ordersLink) ordersLink.style.display = 'inline-flex';
   } else {
     if (loginLink) loginLink.style.display = 'inline-flex';

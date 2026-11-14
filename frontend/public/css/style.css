@@ -1824,7 +1824,8 @@ body.rtl .main-footer .container {
 .new-badge {
   position: absolute;
   top: 10px;
-  left: 10px;
+  right: 10px;
+  left: auto;
   background: #28a745;
   color: white;
   padding: 5px 12px;
@@ -3618,3 +3619,101 @@ body.rtl .main-footer .container {
 }
 .product-card .wishlist-btn:hover { transform: scale(1.1); background: #fff; }
 .product-card .wishlist-btn.active { background: #FFD700; color: #111; }
+
+.product-card,
+.wishlist-item {
+  cursor: pointer;
+}
+
+.product-card .product-info h3:hover,
+.wishlist-item h3:hover {
+  color: var(--primary);
+}
+
+.product-view-link {
+  display: block;
+  margin-top: 8px;
+  text-align: center;
+  color: #111;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.product-view-link:hover {
+  color: var(--primary);
+}
+
+/* Home product option picker */
+.product-options-modal-content {
+  max-width: 460px;
+  padding: 26px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.product-options-modal-content h2 {
+  margin: 0 0 6px;
+  text-align: center;
+}
+
+.po-product-name {
+  margin: 0 0 18px;
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+}
+
+.po-group {
+  margin-bottom: 16px;
+}
+
+.po-label {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #222;
+}
+
+.po-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.po-option {
+  min-width: 48px;
+  padding: 10px 14px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.po-option:hover {
+  border-color: #bbb;
+}
+
+.po-option.selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #000;
+}
+
+.product-options-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.product-options-actions .btn {
+  flex: 1;
+}
+
+.product-options-actions .btn-secondary {
+  background: #eee;
+  color: #111;
+}

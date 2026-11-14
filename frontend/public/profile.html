@@ -14,6 +14,13 @@
         .profile-header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #FFD700, #FFA500, #FFD700); }
         .profile-header h1 { margin: 0 0 10px 0; font-size: 28px; }
         .profile-header .user-email { color: #ccc; font-size: 14px; }
+        .profile-avatar-wrap { position: relative; width: 112px; height: 112px; margin: 0 auto 14px; }
+        .profile-avatar { width: 112px; height: 112px; border-radius: 50%; background: #1a1a1a; border: 3px solid var(--primary); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--primary); font-size: 44px; }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .profile-avatar-edit { position: absolute; right: 0; bottom: 0; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #000; background: var(--primary); color: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; }
+        .profile-avatar-edit:hover { background: #FFA500; }
+        .profile-avatar-remove { display: none; background: none; border: 0; color: #bbb; font-size: 12px; cursor: pointer; margin: 0 0 12px; text-decoration: underline; }
+        .profile-avatar-remove:hover { color: #fff; }
         .profile-content { padding: 30px; }
         .profile-section { margin-bottom: 35px; }
         .profile-section h2 { color: var(--black); font-size: 20px; margin-bottom: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; display: flex; align-items: center; gap: 10px; }
@@ -130,6 +137,197 @@
   .detect-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
   <link rel="stylesheet" href="css/responsive.css">
+<style>
+  body {
+    background: #f6f6f6;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .profile-container {
+    max-width: 640px;
+    margin: 16px auto 24px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  .profile-header {
+    background: #fff;
+    color: #222;
+    padding: 20px 16px 8px;
+    text-align: center;
+  }
+
+  .profile-header::after {
+    display: none;
+  }
+
+  .profile-header h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: #111;
+  }
+
+  .profile-header .user-email {
+    color: #888;
+    font-size: 14px;
+  }
+
+  .profile-avatar-wrap {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 12px;
+  }
+
+  .profile-avatar {
+    width: 96px;
+    height: 96px;
+    font-size: 38px;
+    border: 3px solid #FFD700;
+    background: #111;
+    color: #FFD700;
+  }
+
+  .profile-avatar-edit {
+    width: 32px;
+    height: 32px;
+    border: 2px solid #fff;
+    background: #FFD700;
+    color: #000;
+  }
+
+  .profile-avatar-remove {
+    color: #888;
+    margin: 0 0 8px;
+  }
+
+  .profile-avatar-remove:hover {
+    color: #000;
+  }
+
+  .profile-content {
+    padding: 0 16px 24px;
+  }
+
+  .profile-section {
+    margin-bottom: 24px;
+  }
+
+  .profile-section h2 {
+    color: #111;
+    font-size: 18px;
+    margin: 0 0 16px;
+    border-bottom: 2px solid #FFD700;
+    padding-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .profile-section h2 i {
+    color: #FFD700;
+  }
+
+  .form-group {
+    margin-bottom: 0;
+  }
+
+  .form-group label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    margin: 18px 0 8px;
+    color: #222;
+  }
+
+  .form-group label i {
+    color: #FFD700;
+    width: 18px;
+    text-align: center;
+    margin: 0;
+  }
+
+  .form-group input {
+    width: 100%;
+    font-size: 17px;
+    padding: 14px 16px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    background: #fafafa;
+    color: #111;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .form-group input:focus {
+    outline: 0;
+    border-color: #FFD700;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.15);
+  }
+
+  .form-group input:disabled,
+  .form-group input[readonly] {
+    background: #eee;
+    color: #888;
+    cursor: not-allowed;
+  }
+
+  #save-btn,
+  .login-box .btn {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    border: 0;
+    border-radius: 10px;
+    background: #FFD700;
+    color: #000;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 14px;
+    cursor: pointer;
+    box-shadow: none;
+  }
+
+  #save-btn:hover,
+  .login-box .btn:hover {
+    background: #FFC107;
+    transform: none;
+    box-shadow: none;
+  }
+
+  #save-btn:disabled,
+  .login-box .btn:disabled {
+    background: #ccc;
+    color: #666;
+  }
+
+  .login-box {
+    box-shadow: none;
+    padding: 20px 0 0;
+    max-width: 100%;
+  }
+
+  .login-box h2 {
+    color: #111;
+  }
+
+  .order-card {
+    border: 1px solid #eee;
+    border-radius: 10px;
+  }
+
+  .orders-container {
+    border: 1px solid #eee;
+    border-radius: 10px;
+  }
+
+  .toast {
+    border-radius: 10px;
+  }
+</style>
 </head>
 <body>
   <!-- Top Header -->
@@ -224,7 +422,13 @@
   <!-- Profile Container -->
   <div class="profile-container" id="profileContainer" style="display: none;">
       <div class="profile-header">
-          <h1><i class="fas fa-user-circle"></i> My Account</h1>
+          <div class="profile-avatar-wrap">
+              <div class="profile-avatar" id="profile-avatar"><i class="fas fa-user"></i></div>
+              <button type="button" class="profile-avatar-edit" id="profile-avatar-btn" title="Change photo" aria-label="Change profile photo"><i class="fas fa-camera"></i></button>
+              <input type="file" id="profile-avatar-input" accept="image/*" hidden>
+          </div>
+          <button type="button" class="profile-avatar-remove" id="profile-avatar-remove">Remove photo</button>
+          <h1>My Account</h1>
           <p class="user-email" id="user-email"></p>
       </div>
       
@@ -344,6 +548,7 @@
   <script src="js/main.js"></script>
   <script>
       let currentOrders = [];
+      let pendingAvatar = null;
 
       const profileParams = new URLSearchParams(window.location.search);
       const profileRedirect = (function() {
@@ -359,19 +564,104 @@
           if (user) {
               if (icon) icon.style.display = 'none';
               if (menu) menu.style.display = 'inline-block';
-              if (nameTop) nameTop.textContent = user.name || user.email || '';
+              if (nameTop) nameTop.style.display = 'none';
               if (navOrders) navOrders.style.display = 'inline-block';
+              if (typeof wlApplyTopAvatar === 'function') wlApplyTopAvatar(user);
           } else {
               if (icon) icon.style.display = 'flex';
               if (menu) menu.style.display = 'none';
               if (navOrders) navOrders.style.display = 'none';
           }
+          document.dispatchEvent(new CustomEvent('profile:updated', { detail: user || null }));
+      }
+
+      function renderProfileAvatar(user) {
+          const box = document.getElementById('profile-avatar');
+          if (!box) return;
+          const avatar = user && user.avatar;
+          box.innerHTML = '';
+          if (avatar) {
+              const img = document.createElement('img');
+              img.src = avatar;
+              img.alt = 'Profile photo';
+              box.appendChild(img);
+          } else {
+              const icon = document.createElement('i');
+              icon.className = 'fas fa-user';
+              box.appendChild(icon);
+          }
+          const removeBtn = document.getElementById('profile-avatar-remove');
+          if (removeBtn) removeBtn.style.display = avatar ? 'inline-block' : 'none';
+      }
+
+      function handleAvatarSelect(file) {
+          if (!file) return;
+          if (!file.type || file.type.indexOf('image/') !== 0) {
+              showToast('Please choose an image file', true);
+              return;
+          }
+          if (file.size > 8 * 1024 * 1024) {
+              showToast('Image is too large (max 8MB)', true);
+              return;
+          }
+          const reader = new FileReader();
+          reader.onload = function(event) {
+              const img = new Image();
+              img.onload = function() {
+                  const max = 320;
+                  let width = img.width;
+                  let height = img.height;
+                  if (width > max || height > max) {
+                      const scale = Math.min(max / width, max / height);
+                      width = Math.round(width * scale);
+                      height = Math.round(height * scale);
+                  }
+                  const canvas = document.createElement('canvas');
+                  canvas.width = width;
+                  canvas.height = height;
+                  const ctx = canvas.getContext('2d');
+                  ctx.fillStyle = '#000';
+                  ctx.fillRect(0, 0, width, height);
+                  ctx.drawImage(img, 0, 0, width, height);
+                  pendingAvatar = canvas.toDataURL('image/jpeg', 0.82);
+                  renderProfileAvatar({ avatar: pendingAvatar });
+                  showToast('Photo ready. Save changes to apply.');
+              };
+              img.onerror = function() {
+                  showToast('Could not read that image', true);
+              };
+              img.src = event.target.result;
+          };
+          reader.onerror = function() {
+              showToast('Could not read that file', true);
+          };
+          reader.readAsDataURL(file);
       }
 
       document.addEventListener('DOMContentLoaded', function() {
           checkAuthAndLoadProfile();
           document.getElementById('login-form').addEventListener('submit', handleLogin);
           document.getElementById('profile-form').addEventListener('submit', handleProfileUpdate);
+
+          const avatarInput = document.getElementById('profile-avatar-input');
+          const avatarBtn = document.getElementById('profile-avatar-btn');
+          if (avatarBtn && avatarInput) {
+              avatarBtn.addEventListener('click', function() {
+                  avatarInput.click();
+              });
+              avatarInput.addEventListener('change', function() {
+                  handleAvatarSelect(this.files && this.files[0]);
+                  this.value = '';
+              });
+          }
+          const avatarRemove = document.getElementById('profile-avatar-remove');
+          if (avatarRemove) {
+              avatarRemove.addEventListener('click', function() {
+                  pendingAvatar = '';
+                  renderProfileAvatar(null);
+                  showToast('Photo removed. Save changes to apply.');
+              });
+          }
 
           if (profileParams.get('complete') === '1') {
               const noticeHtml = '<i class="fas fa-circle-info"></i> Please add your <strong>phone</strong> and <strong>delivery address</strong> to complete your order.';
@@ -451,7 +741,10 @@
           document.getElementById('profile-city').value = user.city || '';
           document.getElementById('profile-state').value = user.state || '';
           document.getElementById('profile-zip').value = user.zip || '';
-          
+
+          pendingAvatar = user.avatar || '';
+          renderProfileAvatar(user);
+
           localStorage.setItem('customerUser', JSON.stringify(user));
           refreshHeaderAuth(user);
       }
@@ -511,7 +804,8 @@
               address: document.getElementById('profile-address').value,
               city: document.getElementById('profile-city').value,
               state: document.getElementById('profile-state').value,
-              zip: document.getElementById('profile-zip').value
+              zip: document.getElementById('profile-zip').value,
+              avatar: pendingAvatar || ''
           };
           
           try {
@@ -531,6 +825,8 @@
                       data
                   );
                   localStorage.setItem('customerUser', JSON.stringify(mergedUser));
+                  pendingAvatar = mergedUser.avatar || '';
+                  renderProfileAvatar(mergedUser);
                   refreshHeaderAuth(mergedUser);
                   document.getElementById('user-email').textContent = mergedUser.email || '';
                   showToast('Profile updated successfully!');
@@ -629,6 +925,7 @@
                       <img src="${item.image || 'images/1.jpg'}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                       <div>
                           <strong>${item.name || 'Product'}</strong>
+                          ${(item.variantLabel || item.size) ? `<div style="color: #666; font-size: 13px;">${item.variantLabel || ('Size: ' + item.size)}</div>` : ''}
                           <div style="color: #666; font-size: 13px;">Qty: ${item.quantity || item.qty || 1}</div>
                       </div>
                   </div>

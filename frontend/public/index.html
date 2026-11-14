@@ -516,6 +516,20 @@ document.addEventListener("DOMContentLoaded", function() {
     </div>
   </div>
 
+  <!-- Product Options Modal -->
+  <div id="product-options-modal" class="modal">
+    <div class="modal-content product-options-modal-content">
+      <span class="close" onclick="closeHomeOptionsModal()">&times;</span>
+      <h2>Select Options</h2>
+      <p id="product-options-product-name" class="po-product-name"></p>
+      <div id="product-options-body"></div>
+      <div class="product-options-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeHomeOptionsModal()">Cancel</button>
+        <button type="button" class="btn" onclick="confirmHomeOptions()">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/language.js"></script>
   <script src="js/main.js"></script>
 <script src="js/amazon-enhance.js"></script>

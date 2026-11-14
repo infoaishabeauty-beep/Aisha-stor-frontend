@@ -169,6 +169,7 @@ function wlRenderPage() {
               <button type="button" class="cp-wl-add" data-id="${cpSafe(item.id)}" data-name="${cpSafe(item.name)}" data-price="${Number(item.price || 0)}" data-image="${cpSafe(item.image || 'images/1.jpg')}">Add to Cart</button>
               <button type="button" class="cp-wl-remove" data-id="${cpSafe(item.id)}">Remove</button>
             </div>
+            <a class="product-view-link" href="product.html?id=${encodeURIComponent(item.id)}">View Details</a>
           </div>
         </article>
       `).join('')}
@@ -182,6 +183,42 @@ function cpSafe(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function wlHeaderUser() {
+  try {
+    const user = JSON.parse(localStorage.getItem('customerUser') || 'null');
+    const token = localStorage.getItem('customerToken');
+    return (user && token) ? user : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function wlApplyTopAvatar(user) {
+  const link = document.getElementById('user-menu-top') || document.getElementById('cp-account-link');
+  if (!link) return;
+  const icon = link.querySelector('i');
+  const name = link.querySelector('#user-name-top, #cp-user-name');
+  let img = link.querySelector('img.top-avatar');
+  if (user && user.avatar) {
+    if (!img) {
+      img = document.createElement('img');
+      img.className = 'top-avatar';
+      img.alt = 'Profile';
+      link.insertBefore(img, link.firstChild);
+    }
+    img.src = user.avatar;
+    if (icon) icon.style.display = 'none';
+  } else {
+    if (img) img.remove();
+    if (icon) icon.style.display = '';
+  }
+  if (name) name.style.display = 'none';
+}
+
+function wlRenderHeaderProfile() {
+  wlApplyTopAvatar(wlHeaderUser());
 }
 
 document.addEventListener('click', function (event) {
@@ -219,6 +256,7 @@ document.addEventListener('click', function (event) {
 document.addEventListener('DOMContentLoaded', function () {
   wlUpdateBadge();
   wlRefreshCartBadges();
+  wlRenderHeaderProfile();
   wlEnhanceAll(document);
   wlRenderPage();
 
@@ -239,3 +277,6 @@ document.addEventListener('wishlist:changed', function () {
   wlEnhanceAll(document);
   if (document.getElementById('wishlistContainer')) wlRenderPage();
 });
+
+window.addEventListener('storage', wlRenderHeaderProfile);
+document.addEventListener('profile:updated', wlRenderHeaderProfile);

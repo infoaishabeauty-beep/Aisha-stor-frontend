@@ -1,7 +1,3 @@
-const API_BASE = 'http://localhost:5000/api';
-let currentUser = null;
-let authToken = localStorage.getItem('customerToken');
-let cart = JSON.parse(localStorage.getItem('cart')) || [];
 let allProducts = [];
 let currentCategory = 'all';
 
@@ -73,19 +69,7 @@ function applyFilters() {
   
   // Category filter
   if (currentCategory && currentCategory !== 'all') {
-    const categoryMap = {
-      men: ['men', "men's fashion", "men's", 'male'],
-      women: ['women', "women's fashion", "women's", 'female'],
-      kids: ['kids', "kids fashion", 'children', 'child'],
-      accessories: ['accessories', 'accessory', 'jewelry', 'jewellery']
-    };
-    
-    const validCategories = categoryMap[currentCategory] || [currentCategory];
-    products = products.filter(p => {
-      if (!p.category) return false;
-      const productCategory = p.category.toLowerCase();
-      return validCategories.some(cat => productCategory.includes(cat.toLowerCase()));
-    });
+    products = products.filter(p => productMatchesCategory(p, currentCategory));
   }
   
   // Sort
@@ -137,6 +121,7 @@ function displayProducts(products) {
   if (!container) return;
 
   if (products.length === 0) {
+    container.innerHTML = '';
     container.style.display = 'none';
     if (noProducts) noProducts.style.display = 'block';
     return;
@@ -261,7 +246,7 @@ function displayCart() {
     return `
       <div class="cart-item">
         <div class="cart-item-info">
-          <h4>${item.name}</h4>
+          <h4>${item.name}${(item.variantLabel || item.size) ? ` <span class="cart-item-size">(${item.variantLabel || ('Size: ' + item.size)})</span>` : ''}</h4>
           <p>$${item.price.toFixed(2)}</p>
           <div class="cart-item-qty">
             <button onclick="changeQty('${item.id}', -1)">-</button>
@@ -313,7 +298,7 @@ async function checkout() {
   
   const orderData = {
     customer: { name: currentUser.name, email: currentUser.email, phone: currentUser.phone || '' },
-    items: cart.map(item => ({ productId: item.id, name: item.name, price: item.price, quantity: item.qty })),
+    items: cart.map(cartItemToOrderItem),
     paymentMethod: 'credit_card'
   };
   

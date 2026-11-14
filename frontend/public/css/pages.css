@@ -320,6 +320,7 @@ table.cp-table tbody tr:nth-child(even) { background: #fafafa; }
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .wishlist-item img {
   width: 100%;
@@ -427,4 +428,63 @@ table.cp-table tbody tr:nth-child(even) { background: #fafafa; }
   .cp-hero h1 { font-size: 26px; }
   .cp-form-row { grid-template-columns: 1fr; }
   .cp-section { padding: 20px; }
+
+  .wishlist-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .wishlist-item img {
+    height: 160px;
+  }
+  .wishlist-item .cp-wl-body {
+    padding: 10px;
+    gap: 6px;
+  }
+  .wishlist-item h3 {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .wishlist-item .cp-wl-price {
+    font-size: 13px;
+  }
+  .wishlist-item .cp-wl-actions {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .wishlist-item .cp-wl-actions button {
+    width: 100%;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cp-hero-actions .btn-gold,
+  .cp-hero-actions .btn-outline {
+    flex: 1 1 100%;
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-page-wishlist {
+    padding-top: 10px;
+  }
+  .content-page-wishlist .cp-breadcrumb {
+    display: none;
+  }
+  .content-page-wishlist .cp-hero {
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+  }
+  .content-page-wishlist .cp-hero p,
+  .content-page-wishlist .cp-hero .cp-hero-actions {
+    display: none;
+  }
+  .content-page-wishlist .cp-hero h1 {
+    font-size: 22px;
+    margin: 0;
+  }
 }

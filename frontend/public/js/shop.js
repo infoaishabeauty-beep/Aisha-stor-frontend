@@ -1,7 +1,3 @@
-const API_BASE = 'http://localhost:5000/api';
-let currentUser = null;
-let authToken = localStorage.getItem('customerToken');
-let cart = JSON.parse(localStorage.getItem('cart')) || [];
 let allProducts = [];
 let currentCategory = 'all';
 let currentSearch = '';
@@ -54,7 +50,8 @@ function updateBreadcrumb(category) {
     men: "Men's Fashion",
     women: "Women's Fashion",
     kids: 'Kids Fashion',
-    accessories: 'Accessories'
+    accessories: 'Accessories',
+    perfumes: 'Perfumes'
   };
   
   if (category && category !== 'all') {
@@ -146,21 +143,9 @@ async function loadProducts() {
 function applyFilters() {
   let products = [...allProducts];
   
-  // Category filter - handle both 'men' and 'Men's Fashion' formats
+  // Category filter
   if (currentCategory && currentCategory !== 'all') {
-    const categoryMap = {
-      men: ['men', "men's fashion", "men's", 'male'],
-      women: ['women', "women's fashion", "women's", 'female'],
-      kids: ['kids', "kids fashion", 'children', 'child'],
-      accessories: ['accessories', 'accessory', 'jewelry', 'jewellery']
-    };
-    
-    const validCategories = categoryMap[currentCategory] || [currentCategory];
-    products = products.filter(p => {
-      if (!p.category) return false;
-      const productCategory = p.category.toLowerCase();
-      return validCategories.some(cat => productCategory.includes(cat.toLowerCase()));
-    });
+    products = products.filter(p => productMatchesCategory(p, currentCategory));
   }
   
   // Search filter - name only
@@ -363,7 +348,7 @@ function displayCart() {
     return `
       <div class="cart-item">
         <div class="cart-item-info">
-          <h4>${item.name}</h4>
+          <h4>${item.name}${(item.variantLabel || item.size) ? ` <span class="cart-item-size">(${item.variantLabel || ('Size: ' + item.size)})</span>` : ''}</h4>
           <p>$${item.price.toFixed(2)}</p>
           <div class="cart-item-qty">
             <button onclick="changeQty('${item.id}', -1)">-</button>

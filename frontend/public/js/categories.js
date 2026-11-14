@@ -1,7 +1,3 @@
-const API_BASE = 'http://localhost:5000/api';
-let currentUser = null;
-let authToken = localStorage.getItem('customerToken');
-let cart = JSON.parse(localStorage.getItem('cart')) || [];
 let allProducts = [];
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -165,7 +161,7 @@ function displayCart() {
     return `
       <div class="cart-item">
         <div class="cart-item-info">
-          <h4>${item.name}</h4>
+          <h4>${item.name}${(item.variantLabel || item.size) ? ` <span class="cart-item-size">(${item.variantLabel || ('Size: ' + item.size)})</span>` : ''}</h4>
           <p>$${item.price.toFixed(2)}</p>
           <div class="cart-item-qty">
             <button onclick="changeQty('${item.id}', -1)">-</button>
@@ -237,12 +233,7 @@ async function checkout() {
       email: currentUser.email,
       phone: currentUser.phone || ''
     },
-    items: cart.map(item => ({
-      productId: item.id,
-      name: item.name,
-      price: item.price,
-      quantity: item.qty
-    })),
+    items: cart.map(cartItemToOrderItem),
     paymentMethod: 'credit_card'
   };
   

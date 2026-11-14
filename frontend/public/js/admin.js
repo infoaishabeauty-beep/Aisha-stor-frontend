@@ -1,12 +1,15 @@
 const API_BASE = 'http://localhost:5000/api';
 let currentUser = null;
 let authToken = localStorage.getItem('token');
+let productUploadedImages = [];
 
 document.addEventListener('DOMContentLoaded', function () {
   checkAuth();
 
   document.getElementById('login-form')?.addEventListener('submit', handleLogin);
   document.getElementById('productForm')?.addEventListener('submit', handleProductSubmit);
+  document.getElementById('productImageFiles')?.addEventListener('change', handleProductImageFiles);
+  document.getElementById('productCategory')?.addEventListener('change', toggleClothingOptions);
   document.getElementById('settings-form')?.addEventListener('submit', handleSettingsSubmit);
   document.getElementById('account-form')?.addEventListener('submit', handleAccountSubmit);
   document.getElementById('userForm')?.addEventListener('submit', handleUserSubmit);
@@ -261,6 +264,151 @@ function getStockStatusText(stock) {
   return "Out of Stock";
 }
 
+function renderProductImagePreview() {
+  const container = document.getElementById('productImagePreview');
+  if (!container) return;
+
+  if (!productUploadedImages.length) {
+    container.innerHTML = '';
+    container.classList.remove('has-images');
+    return;
+  }
+
+  container.classList.add('has-images');
+  container.innerHTML = productUploadedImages.map((src, index) => `
+    <div class="product-image-preview-item">
+      <img src="${src}" alt="Product photo ${index + 1}">
+      <button type="button" class="product-image-remove" onclick="removeProductUploadedImage(${index})" aria-label="Remove photo">&times;</button>
+    </div>
+  `).join('');
+}
+
+function removeProductUploadedImage(index) {
+  productUploadedImages.splice(index, 1);
+  renderProductImagePreview();
+}
+
+function handleProductImageFiles(event) {
+  const input = event.target;
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+
+  const maxUploaded = 20;
+  const slots = Math.max(0, maxUploaded - productUploadedImages.length);
+  if (slots === 0) {
+    alert('You can upload up to ' + maxUploaded + ' photos per product.');
+    input.value = '';
+    return;
+  }
+  if (files.length > slots) {
+    alert('Only ' + slots + ' more photo' + (slots === 1 ? '' : 's') + ' can be added.');
+  }
+
+  files.slice(0, slots).forEach(file => {
+    if (!file.type || !file.type.startsWith('image/')) {
+      alert(file.name + ' is not an image');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      alert(file.name + ' is too large (max 15MB)');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(loadEvent) {
+      const img = new Image();
+      img.onload = function() {
+        const max = 1000;
+        let width = img.width;
+        let height = img.height;
+        if (width > max || height > max) {
+          const scale = Math.min(max / width, max / height);
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        productUploadedImages.push(canvas.toDataURL('image/jpeg', 0.82));
+        renderProductImagePreview();
+      };
+      img.onerror = function() {
+        alert('Could not read ' + file.name);
+      };
+      img.src = loadEvent.target.result;
+    };
+    reader.onerror = function() {
+      alert('Could not read ' + file.name);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  input.value = '';
+}
+
+function setCheckboxGroup(selector, values) {
+  const selected = new Set((Array.isArray(values) ? values : []).map(value => String(value).toLowerCase()));
+  document.querySelectorAll(selector).forEach(cb => {
+    cb.checked = selected.has(String(cb.value).toLowerCase());
+  });
+}
+
+function getCheckboxValues(selector) {
+  return Array.from(document.querySelectorAll(selector)).map(cb => cb.value);
+}
+
+function parseOptionList(value) {
+  return String(value || '')
+    .split(',')
+    .map(item => item.trim())
+    .filter(Boolean);
+}
+
+function mergeOptionLists() {
+  const seen = new Set();
+  const merged = [];
+  Array.from(arguments).forEach(list => {
+    (Array.isArray(list) ? list : []).forEach(value => {
+      const text = String(value || '').trim();
+      const key = text.toLowerCase();
+      if (text && !seen.has(key)) {
+        seen.add(key);
+        merged.push(text);
+      }
+    });
+  });
+  return merged;
+}
+
+function setCustomOptions(inputId, values, defaultValues) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const defaults = new Set((defaultValues || []).map(value => String(value).toLowerCase()));
+  const custom = (Array.isArray(values) ? values : []).filter(value => !defaults.has(String(value).toLowerCase()));
+  input.value = custom.join(', ');
+}
+
+function toggleClothingOptions() {
+  const container = document.getElementById('clothingOptions');
+  const category = document.getElementById('productCategory')?.value;
+  if (!container) return;
+  const show = category === 'men' || category === 'women';
+  container.style.display = show ? 'block' : 'none';
+  if (!show) {
+    container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.checked = false;
+    });
+    ['productCustomSizes', 'productCustomColors', 'productCustomFits', 'productCustomLengths'].forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.value = '';
+    });
+  }
+}
+
 function openProductModal(product = null) {
   const modal = document.getElementById('productModal');
   const title = document.getElementById('modal-title');
@@ -279,23 +427,38 @@ function openProductModal(product = null) {
     document.getElementById('productPrice').value = product.price;
     document.getElementById('productStock').value = product.stock;
     document.getElementById('productCategory').value = product.category;
-    document.getElementById('productImages').value = product.images ? product.images.join('\n') : '';
+    const existingImages = Array.isArray(product.images) ? product.images : [];
+    const imageUrls = existingImages.filter(image => !String(image).startsWith('data:'));
+    productUploadedImages = existingImages.filter(image => String(image).startsWith('data:'));
+    document.getElementById('productImages').value = imageUrls.join('\n');
+    renderProductImagePreview();
     document.getElementById('productFeatured').checked = product.featured || false;
     document.getElementById('productNewArrival').checked = product.newArrival || false;
     document.getElementById('productOnSale').checked = product.onSale || false;
     document.getElementById('productDiscount').value = product.discount || 0;
-    if (product.sizes) {
-      document.querySelectorAll('.size-checkbox').forEach(cb => {
-        cb.checked = product.sizes.includes(cb.value);
-      });
-    }
+    setCheckboxGroup('.size-checkbox', product.sizes);
+    setCheckboxGroup('.color-checkbox', product.colors);
+    setCheckboxGroup('.fit-checkbox', product.fits);
+    setCheckboxGroup('.length-checkbox', product.lengths);
+    setCustomOptions('productCustomSizes', product.sizes, getCheckboxValues('.size-checkbox'));
+    setCustomOptions('productCustomColors', product.colors, getCheckboxValues('.color-checkbox'));
+    setCustomOptions('productCustomFits', product.fits, getCheckboxValues('.fit-checkbox'));
+    setCustomOptions('productCustomLengths', product.lengths, getCheckboxValues('.length-checkbox'));
+    toggleClothingOptions();
   } else {
     title.textContent = 'Add New Product';
     submitBtn.textContent = 'Add Product';
+    productUploadedImages = [];
+    renderProductImagePreview();
     document.getElementById('productFeatured').checked = false;
     document.getElementById('productNewArrival').checked = true;
     document.getElementById('productOnSale').checked = false;
     document.getElementById('productDiscount').value = 0;
+    ['productCustomSizes', 'productCustomColors', 'productCustomFits', 'productCustomLengths'].forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.value = '';
+    });
+    toggleClothingOptions();
   }
 
   modal.style.display = 'flex';
@@ -305,7 +468,10 @@ function closeModal() {
   document.getElementById('productModal').style.display = 'none';
   document.getElementById('productForm').reset();
   document.getElementById('productId').value = '';
-  document.querySelectorAll('.size-checkbox').forEach(cb => cb.checked = false);
+  document.querySelectorAll('.size-checkbox, .color-checkbox, .fit-checkbox, .length-checkbox').forEach(cb => cb.checked = false);
+  toggleClothingOptions();
+  productUploadedImages = [];
+  renderProductImagePreview();
 }
 
 async function handleProductSubmit(e) {
@@ -313,7 +479,8 @@ async function handleProductSubmit(e) {
 
   const productId = document.getElementById('productId').value;
   const imagesText = document.getElementById('productImages').value;
-  const images = imagesText ? imagesText.split('\n').map(url => url.trim()).filter(url => url) : [];
+  const imageUrls = imagesText ? imagesText.split('\n').map(url => url.trim()).filter(url => url) : [];
+  const images = imageUrls.concat(productUploadedImages);
 
   const name = document.getElementById('productName').value;
   const description = document.getElementById('productDescription').value;
@@ -322,8 +489,22 @@ async function handleProductSubmit(e) {
   // Auto-detect category based on product name and description
   const category = detectCategory(name, description, manualCategory);
 
-  const sizeCheckboxes = document.querySelectorAll('.size-checkbox:checked');
-  const sizes = Array.from(sizeCheckboxes).map(cb => cb.value);
+  const sizes = mergeOptionLists(
+    getCheckboxValues('.size-checkbox:checked'),
+    parseOptionList(document.getElementById('productCustomSizes')?.value)
+  );
+  const colors = mergeOptionLists(
+    getCheckboxValues('.color-checkbox:checked'),
+    parseOptionList(document.getElementById('productCustomColors')?.value)
+  );
+  const fits = mergeOptionLists(
+    getCheckboxValues('.fit-checkbox:checked'),
+    parseOptionList(document.getElementById('productCustomFits')?.value)
+  );
+  const lengths = mergeOptionLists(
+    getCheckboxValues('.length-checkbox:checked'),
+    parseOptionList(document.getElementById('productCustomLengths')?.value)
+  );
 
   const productData = {
     name: name,
@@ -333,6 +514,9 @@ async function handleProductSubmit(e) {
     category: category,
     images: images,
     sizes: sizes,
+    colors: colors,
+    fits: fits,
+    lengths: lengths,
     featured: document.getElementById('productFeatured').checked,
     newArrival: document.getElementById('productNewArrival').checked,
     onSale: document.getElementById('productOnSale').checked,
@@ -378,7 +562,8 @@ function detectCategory(name, description, manualCategory) {
     men: ['men', "men's", 'man', 'male', 'groom', 'suit', 'tie', 'dress shirt', 'polo', 'briefs', 'trunks', 'vest', 'blazer', 'jeans men', 'shirt men'],
     women: ['women', "women's", 'woman', 'female', 'lady', 'dress', 'blouse', 'skirt', 'gown', 'saree', 'hijab', 'lingerie', 'bra', 'panties', 'jeans women', 'leggings', 'crop top', 'tunic'],
     kids: ['kids', 'children', 'child', 'baby', 'boy', 'girl', 'infant', 'toddler', 'youth', 'little'],
-    accessories: ['accessory', 'accessories', 'jewelry', 'jewellery', 'watch', 'sunglasses', 'bag', 'purse', 'wallet', 'belt', 'hat', 'cap', 'scarf', 'ring', 'necklace', 'earring', 'bracelet', 'chain', 'pendant', 'brooch', 'hair accessory']
+    accessories: ['accessory', 'accessories', 'jewelry', 'jewellery', 'watch', 'sunglasses', 'bag', 'purse', 'wallet', 'belt', 'hat', 'cap', 'scarf', 'ring', 'necklace', 'earring', 'bracelet', 'chain', 'pendant', 'brooch', 'hair accessory'],
+    perfumes: ['perfume', 'fragrance', 'scent', 'cologne', 'eau de parfum', 'body mist']
   };
 
   // Check manual category first
@@ -491,7 +676,7 @@ async function viewOrder(orderId) {
       <h4>Items:</h4>
       <ul class="order-items">
         ${order.items?.map(item => `
-          <li>${item.name} x${item.quantity} - $${item.price}</li>
+          <li>${adminEsc(item.name)}${item.variantLabel ? ' - ' + adminEsc(item.variantLabel) : ''} x${item.quantity} - $${item.price}</li>
         `).join('') || '<li>No items</li>'}
       </ul>
     `;
