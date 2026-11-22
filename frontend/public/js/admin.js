@@ -10,6 +10,27 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('productForm')?.addEventListener('submit', handleProductSubmit);
   document.getElementById('productImageFiles')?.addEventListener('change', handleProductImageFiles);
   document.getElementById('productCategory')?.addEventListener('change', toggleClothingOptions);
+  document.getElementById('productSizeType')?.addEventListener('change', toggleSizeType);
+  document.getElementById('productAddPickedColor')?.addEventListener('click', addPickedColor);
+  document.getElementById('productColorName')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addPickedColor();
+    }
+  });
+  document.querySelectorAll('.option-add-btn[data-option-input]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      addManualOptions(this.dataset.optionInput, this.dataset.optionGroup, this.dataset.optionClass);
+    });
+  });
+  document.querySelectorAll('.option-custom-input').forEach(input => {
+    input.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const btn = this.closest('.option-add-row')?.querySelector('.option-add-btn');
+      if (btn) btn.click();
+    });
+  });
   document.getElementById('settings-form')?.addEventListener('submit', handleSettingsSubmit);
   document.getElementById('account-form')?.addEventListener('submit', handleAccountSubmit);
   document.getElementById('userForm')?.addEventListener('submit', handleUserSubmit);
@@ -384,6 +405,151 @@ function mergeOptionLists() {
   return merged;
 }
 
+const ADMIN_COLOR_HEX = {
+  black: '#000000',
+  'bright blue': '#007bff',
+  'charcoal grey': '#36454f',
+  'navy blue': '#001f3f',
+  white: '#ffffff',
+  red: '#ff0000',
+  blue: '#0000ff',
+  green: '#008000',
+  grey: '#808080',
+  gray: '#808080',
+  brown: '#8b4513',
+  beige: '#f5f5dc',
+  pink: '#ffc0cb',
+  purple: '#800080',
+  yellow: '#ffff00',
+  orange: '#ffa500',
+  olive: '#808000',
+  maroon: '#800000',
+  teal: '#008080'
+};
+
+function adminColorName(value) {
+  return String(value || '').split('|')[0].trim() || String(value || '').trim();
+}
+
+function adminColorHex(value) {
+  const raw = String(value || '').trim();
+  if (/^#[0-9a-f]{3,8}$/i.test(raw)) return raw;
+  const explicit = String(value || '').split('|')[1];
+  if (explicit && /^#[0-9a-f]{3,8}$/i.test(explicit.trim())) return explicit.trim();
+  return ADMIN_COLOR_HEX[adminColorName(value).toLowerCase()] || '#cccccc';
+}
+
+function buildOptionCheckbox(className, value) {
+  const label = document.createElement('label');
+  label.className = 'size-label manual-option-label';
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.className = className;
+  checkbox.value = value;
+  checkbox.checked = true;
+  label.appendChild(checkbox);
+  if (className === 'color-checkbox') {
+    const swatch = document.createElement('span');
+    swatch.className = 'color-swatch';
+    swatch.style.background = adminColorHex(value);
+    label.appendChild(swatch);
+  }
+  label.appendChild(document.createTextNode(' ' + (className === 'color-checkbox' ? adminColorName(value) : value)));
+  return label;
+}
+
+function addOptionCheckbox(groupId, className, value) {
+  const group = document.getElementById(groupId);
+  const text = String(value || '').trim();
+  if (!group || !text) return false;
+  const key = (className === 'color-checkbox' ? adminColorName(text) : text).toLowerCase();
+  const exists = Array.from(group.querySelectorAll('.' + className)).some(cb => {
+    const existing = className === 'color-checkbox' ? adminColorName(cb.value) : String(cb.value);
+    return existing.toLowerCase() === key;
+  });
+  if (exists) return false;
+  group.appendChild(buildOptionCheckbox(className, text));
+  return true;
+}
+
+function addManualOptions(inputId, groupId, className) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const values = parseOptionList(input.value);
+  if (!values.length) {
+    input.focus();
+    return;
+  }
+  values.forEach(value => {
+    if (className === 'size-checkbox') {
+      const targetGroup = /^\d+$/.test(value) ? 'numericSizesGroup' : 'letterSizesGroup';
+      addOptionCheckbox(targetGroup, className, value);
+    } else {
+      addOptionCheckbox(groupId, className, value);
+    }
+  });
+  input.value = '';
+}
+
+function addPickedColor() {
+  const nameInput = document.getElementById('productColorName');
+  const picker = document.getElementById('productColorPicker');
+  if (!nameInput || !picker) return;
+  const hex = picker.value || '#000000';
+  const name = nameInput.value.trim() || hex;
+  if (!addOptionCheckbox('colorOptionsGroup', 'color-checkbox', name + '|' + hex)) {
+    alert('This color is already added.');
+    return;
+  }
+  nameInput.value = '';
+  nameInput.focus();
+}
+
+function ensureSizeCheckboxes(values) {
+  (Array.isArray(values) ? values : []).forEach(value => {
+    const targetGroup = /^\d+$/.test(String(value).trim()) ? 'numericSizesGroup' : 'letterSizesGroup';
+    addOptionCheckbox(targetGroup, 'size-checkbox', value);
+  });
+}
+
+function ensureOptionCheckboxes(groupId, className, values) {
+  (Array.isArray(values) ? values : []).forEach(value => addOptionCheckbox(groupId, className, value));
+}
+
+function clearManualOptionCheckboxes() {
+  document.querySelectorAll('.manual-option-label').forEach(label => label.remove());
+}
+
+function inferSizeType(values) {
+  const list = Array.isArray(values) ? values.map(value => String(value).trim()).filter(Boolean) : [];
+  if (!list.length) return 'both';
+  let hasLetters = false;
+  let hasNumbers = false;
+  list.forEach(value => {
+    if (/^\d+$/.test(value)) hasNumbers = true;
+    else hasLetters = true;
+  });
+  if (hasLetters && hasNumbers) return 'both';
+  if (hasNumbers) return 'numbers';
+  return 'letters';
+}
+
+function toggleSizeType() {
+  const type = document.getElementById('productSizeType')?.value || 'both';
+  const letter = document.getElementById('letterSizesWrapper');
+  const numeric = document.getElementById('numericSizesWrapper');
+  if (letter) {
+    const hide = type === 'numbers';
+    letter.style.display = hide ? 'none' : 'block';
+    if (hide) letter.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+  }
+  if (numeric) {
+    const hide = type === 'letters';
+    numeric.style.display = hide ? 'none' : 'block';
+    if (hide) numeric.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+  }
+}
+
 function setCustomOptions(inputId, values, defaultValues) {
   const input = document.getElementById(inputId);
   if (!input) return;
@@ -402,6 +568,10 @@ function toggleClothingOptions() {
     container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
       cb.checked = false;
     });
+    clearManualOptionCheckboxes();
+    const sizeType = document.getElementById('productSizeType');
+    if (sizeType) sizeType.value = 'both';
+    toggleSizeType();
     ['productCustomSizes', 'productCustomColors', 'productCustomFits', 'productCustomLengths'].forEach(id => {
       const input = document.getElementById(id);
       if (input) input.value = '';
@@ -436,6 +606,14 @@ function openProductModal(product = null) {
     document.getElementById('productNewArrival').checked = product.newArrival || false;
     document.getElementById('productOnSale').checked = product.onSale || false;
     document.getElementById('productDiscount').value = product.discount || 0;
+    clearManualOptionCheckboxes();
+    const sizeType = document.getElementById('productSizeType');
+    if (sizeType) sizeType.value = inferSizeType(product.sizes);
+    toggleSizeType();
+    ensureSizeCheckboxes(product.sizes);
+    ensureOptionCheckboxes('colorOptionsGroup', 'color-checkbox', product.colors);
+    ensureOptionCheckboxes('fitOptionsGroup', 'fit-checkbox', product.fits);
+    ensureOptionCheckboxes('lengthOptionsGroup', 'length-checkbox', product.lengths);
     setCheckboxGroup('.size-checkbox', product.sizes);
     setCheckboxGroup('.color-checkbox', product.colors);
     setCheckboxGroup('.fit-checkbox', product.fits);
@@ -454,6 +632,12 @@ function openProductModal(product = null) {
     document.getElementById('productNewArrival').checked = true;
     document.getElementById('productOnSale').checked = false;
     document.getElementById('productDiscount').value = 0;
+    clearManualOptionCheckboxes();
+    const sizeType = document.getElementById('productSizeType');
+    if (sizeType) sizeType.value = 'both';
+    toggleSizeType();
+    document.getElementById('productColorName').value = '';
+    document.getElementById('productColorPicker').value = '#000000';
     ['productCustomSizes', 'productCustomColors', 'productCustomFits', 'productCustomLengths'].forEach(id => {
       const input = document.getElementById(id);
       if (input) input.value = '';
@@ -469,6 +653,10 @@ function closeModal() {
   document.getElementById('productForm').reset();
   document.getElementById('productId').value = '';
   document.querySelectorAll('.size-checkbox, .color-checkbox, .fit-checkbox, .length-checkbox').forEach(cb => cb.checked = false);
+  clearManualOptionCheckboxes();
+  const sizeType = document.getElementById('productSizeType');
+  if (sizeType) sizeType.value = 'both';
+  toggleSizeType();
   toggleClothingOptions();
   productUploadedImages = [];
   renderProductImagePreview();

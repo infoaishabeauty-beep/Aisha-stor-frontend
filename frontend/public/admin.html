@@ -626,23 +626,31 @@
             <p class="product-image-hint">Select one or more photos. They are resized automatically and saved with the product.</p>
             <div class="product-image-preview" id="productImagePreview"></div>
           </div>
-          <div class="form-group">
-            <label>Sizes</label>
-            <div class="sizes-checkbox-group">
-              <label class="size-label"><input type="checkbox" class="size-checkbox" value="XS"> XS</label>
-              <label class="size-label"><input type="checkbox" class="size-checkbox" value="S"> S</label>
-              <label class="size-label"><input type="checkbox" class="size-checkbox" value="M"> M</label>
-              <label class="size-label"><input type="checkbox" class="size-checkbox" value="L"> L</label>
-              <label class="size-label"><input type="checkbox" class="size-checkbox" value="XL"> XL</label>
-              <label class="size-label"><input type="checkbox" class="size-checkbox" value="XXL"> XXL</label>
-              <label class="size-label"><input type="checkbox" class="size-checkbox" value="One Size"> One Size</label>
-            </div>
-          </div>
           <div class="clothing-options" id="clothingOptions">
             <label class="clothing-options-title">Clothing Options (Men &amp; Women)</label>
             <div class="form-group">
+              <label for="productSizeType">Size Type</label>
+              <select id="productSizeType">
+                <option value="both">Both letter and numeric</option>
+                <option value="letters">Letter sizes (XS–XXL)</option>
+                <option value="numbers">Numeric sizes (32–52)</option>
+              </select>
+            </div>
+            <div class="form-group" id="letterSizesWrapper">
+              <label>Letter Sizes</label>
+              <div class="sizes-checkbox-group" id="letterSizesGroup">
+                <label class="size-label"><input type="checkbox" class="size-checkbox" value="XS"> XS</label>
+                <label class="size-label"><input type="checkbox" class="size-checkbox" value="S"> S</label>
+                <label class="size-label"><input type="checkbox" class="size-checkbox" value="M"> M</label>
+                <label class="size-label"><input type="checkbox" class="size-checkbox" value="L"> L</label>
+                <label class="size-label"><input type="checkbox" class="size-checkbox" value="XL"> XL</label>
+                <label class="size-label"><input type="checkbox" class="size-checkbox" value="XXL"> XXL</label>
+                <label class="size-label"><input type="checkbox" class="size-checkbox" value="One Size"> One Size</label>
+              </div>
+            </div>
+            <div class="form-group" id="numericSizesWrapper">
               <label>Numeric Sizes</label>
-              <div class="sizes-checkbox-group">
+              <div class="sizes-checkbox-group" id="numericSizesGroup">
                 <label class="size-label"><input type="checkbox" class="size-checkbox" value="32"> 32</label>
                 <label class="size-label"><input type="checkbox" class="size-checkbox" value="34"> 34</label>
                 <label class="size-label"><input type="checkbox" class="size-checkbox" value="36"> 36</label>
@@ -655,39 +663,56 @@
                 <label class="size-label"><input type="checkbox" class="size-checkbox" value="50"> 50</label>
                 <label class="size-label"><input type="checkbox" class="size-checkbox" value="52"> 52</label>
               </div>
-              <input type="text" id="productCustomSizes" class="option-custom-input" placeholder="Add or change sizes, comma separated">
+              <div class="option-add-row">
+                <input type="text" id="productCustomSizes" class="option-custom-input" placeholder="Add or change sizes, comma separated">
+                <button type="button" class="option-add-btn" data-option-input="productCustomSizes" data-option-group="numericSizesGroup" data-option-class="size-checkbox">Add</button>
+              </div>
               <p class="option-custom-hint">Use commas between values. Added values are saved with this product.</p>
             </div>
             <div class="form-group">
               <label>Colors</label>
-              <div class="sizes-checkbox-group">
-                <label class="size-label"><input type="checkbox" class="color-checkbox" value="Black"> Black</label>
-                <label class="size-label"><input type="checkbox" class="color-checkbox" value="Bright Blue"> Bright Blue</label>
-                <label class="size-label"><input type="checkbox" class="color-checkbox" value="Charcoal Grey"> Charcoal Grey</label>
-                <label class="size-label"><input type="checkbox" class="color-checkbox" value="Navy Blue"> Navy Blue</label>
+              <div class="sizes-checkbox-group" id="colorOptionsGroup">
+                <label class="size-label"><input type="checkbox" class="color-checkbox" value="Black" data-hex="#000000"> <span class="color-swatch" style="background:#000000"></span> Black</label>
+                <label class="size-label"><input type="checkbox" class="color-checkbox" value="Bright Blue" data-hex="#007bff"> <span class="color-swatch" style="background:#007bff"></span> Bright Blue</label>
+                <label class="size-label"><input type="checkbox" class="color-checkbox" value="Charcoal Grey" data-hex="#36454f"> <span class="color-swatch" style="background:#36454f"></span> Charcoal Grey</label>
+                <label class="size-label"><input type="checkbox" class="color-checkbox" value="Navy Blue" data-hex="#001f3f"> <span class="color-swatch" style="background:#001f3f"></span> Navy Blue</label>
               </div>
-              <input type="text" id="productCustomColors" class="option-custom-input" placeholder="Add or change colors, comma separated">
+              <div class="color-picker-row">
+                <input type="text" id="productColorName" placeholder="Color name">
+                <input type="color" id="productColorPicker" value="#000000">
+                <button type="button" class="option-add-btn" id="productAddPickedColor">Add Color</button>
+              </div>
+              <div class="option-add-row">
+                <input type="text" id="productCustomColors" class="option-custom-input" placeholder="Add or change colors, comma separated">
+                <button type="button" class="option-add-btn" data-option-input="productCustomColors" data-option-group="colorOptionsGroup" data-option-class="color-checkbox">Add</button>
+              </div>
               <p class="option-custom-hint">Use commas between values. Added values are saved with this product.</p>
             </div>
             <div class="form-group">
               <label>Fit</label>
-              <div class="sizes-checkbox-group">
+              <div class="sizes-checkbox-group" id="fitOptionsGroup">
                 <label class="size-label"><input type="checkbox" class="fit-checkbox" value="Regular Fit"> Regular Fit</label>
                 <label class="size-label"><input type="checkbox" class="fit-checkbox" value="Slim Fit"> Slim Fit</label>
                 <label class="size-label"><input type="checkbox" class="fit-checkbox" value="Tailored Fit"> Tailored Fit</label>
               </div>
-              <input type="text" id="productCustomFits" class="option-custom-input" placeholder="Add or change fits, comma separated">
+              <div class="option-add-row">
+                <input type="text" id="productCustomFits" class="option-custom-input" placeholder="Add or change fits, comma separated">
+                <button type="button" class="option-add-btn" data-option-input="productCustomFits" data-option-group="fitOptionsGroup" data-option-class="fit-checkbox">Add</button>
+              </div>
               <p class="option-custom-hint">Use commas between values. Added values are saved with this product.</p>
             </div>
             <div class="form-group">
               <label>Length</label>
-              <div class="sizes-checkbox-group">
+              <div class="sizes-checkbox-group" id="lengthOptionsGroup">
                 <label class="size-label"><input type="checkbox" class="length-checkbox" value="Short"> Short</label>
                 <label class="size-label"><input type="checkbox" class="length-checkbox" value="Regular"> Regular</label>
                 <label class="size-label"><input type="checkbox" class="length-checkbox" value="Long"> Long</label>
                 <label class="size-label"><input type="checkbox" class="length-checkbox" value="X Long"> X Long</label>
               </div>
-              <input type="text" id="productCustomLengths" class="option-custom-input" placeholder="Add or change lengths, comma separated">
+              <div class="option-add-row">
+                <input type="text" id="productCustomLengths" class="option-custom-input" placeholder="Add or change lengths, comma separated">
+                <button type="button" class="option-add-btn" data-option-input="productCustomLengths" data-option-group="lengthOptionsGroup" data-option-class="length-checkbox">Add</button>
+              </div>
               <p class="option-custom-hint">Use commas between values. Added values are saved with this product.</p>
             </div>
           </div>

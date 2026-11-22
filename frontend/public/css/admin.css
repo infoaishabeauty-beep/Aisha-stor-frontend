@@ -1043,3 +1043,61 @@ body {
   color: #777;
   font-size: 12px;
 }
+
+.option-add-row,
+.color-picker-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.option-add-row .option-custom-input,
+.color-picker-row input[type="text"] {
+  flex: 1;
+  margin-top: 0;
+}
+
+.color-picker-row input[type="color"] {
+  width: 44px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.option-add-btn {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #111;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option-add-btn:hover {
+  background: #333;
+}
+
+.color-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+
+.manual-option-label {
+  background: #fff;
+  border: 1px dashed #bbb;
+  border-radius: 6px;
+  padding: 3px 6px;
+}

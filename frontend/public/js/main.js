@@ -524,6 +524,40 @@ function closeCart() {
   document.getElementById('cart-modal').classList.remove('show');
 }
 
+const HOME_COLOR_HEX = {
+  black: '#000000',
+  'bright blue': '#007bff',
+  'charcoal grey': '#36454f',
+  'navy blue': '#001f3f',
+  white: '#ffffff',
+  red: '#ff0000',
+  blue: '#0000ff',
+  green: '#008000',
+  grey: '#808080',
+  gray: '#808080',
+  brown: '#8b4513',
+  beige: '#f5f5dc',
+  pink: '#ffc0cb',
+  purple: '#800080',
+  yellow: '#ffff00',
+  orange: '#ffa500',
+  olive: '#808000',
+  maroon: '#800000',
+  teal: '#008080'
+};
+
+function homeColorName(value) {
+  return String(value || '').split('|')[0].trim() || String(value || '').trim();
+}
+
+function homeColorHex(value) {
+  const raw = String(value || '').trim();
+  if (/^#[0-9a-f]{3,8}$/i.test(raw)) return raw;
+  const explicit = String(value || '').split('|')[1];
+  if (explicit && /^#[0-9a-f]{3,8}$/i.test(explicit.trim())) return explicit.trim();
+  return HOME_COLOR_HEX[homeColorName(value).toLowerCase()] || '#cccccc';
+}
+
 function homeEscape(value) {
   return String(value == null ? '' : value)
     .replace(/&/g, '&amp;')
@@ -571,7 +605,12 @@ function openHomeOptionsModal(product, price, image) {
     <div class="po-group" data-po-group="${group.key}">
       <div class="po-label">${homeEscape(group.label)}</div>
       <div class="po-options">
-        ${group.values.map(value => `<button type="button" class="po-option" data-value="${homeEscape(value)}">${homeEscape(value)}</button>`).join('')}
+        ${group.values.map(value => {
+          if (group.key === 'color') {
+            return `<button type="button" class="po-option po-color-option" data-value="${homeEscape(value)}" data-color-name="${homeEscape(homeColorName(value))}"><span class="po-color-swatch" style="background:${homeEscape(homeColorHex(value))}"></span>${homeEscape(homeColorName(value))}</button>`;
+          }
+          return `<button type="button" class="po-option" data-value="${homeEscape(value)}">${homeEscape(value)}</button>`;
+        }).join('')}
       </div>
     </div>
   `).join('');
@@ -582,7 +621,9 @@ function openHomeOptionsModal(product, price, image) {
       if (!groupEl) return;
       groupEl.querySelectorAll('.po-option').forEach(item => item.classList.remove('selected'));
       this.classList.add('selected');
-      pendingCartOptions[groupEl.dataset.poGroup] = this.dataset.value;
+      pendingCartOptions[groupEl.dataset.poGroup] = groupEl.dataset.poGroup === 'color'
+        ? (this.dataset.colorName || this.dataset.value)
+        : this.dataset.value;
     });
   });
 

@@ -696,3 +696,17 @@
     grid-template-columns: 1fr;
   }
 }
+
+.pd-color-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pd-color-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+}

@@ -295,13 +295,52 @@
       return { text: 'Out of Stock', className: 'out-of-stock' };
     }
 
+    const PD_COLOR_HEX = {
+      black: '#000000',
+      'bright blue': '#007bff',
+      'charcoal grey': '#36454f',
+      'navy blue': '#001f3f',
+      white: '#ffffff',
+      red: '#ff0000',
+      blue: '#0000ff',
+      green: '#008000',
+      grey: '#808080',
+      gray: '#808080',
+      brown: '#8b4513',
+      beige: '#f5f5dc',
+      pink: '#ffc0cb',
+      purple: '#800080',
+      yellow: '#ffff00',
+      orange: '#ffa500',
+      olive: '#808000',
+      maroon: '#800000',
+      teal: '#008080'
+    };
+
+    function pdColorName(value) {
+      return String(value || '').split('|')[0].trim() || String(value || '').trim();
+    }
+
+    function pdColorHex(value) {
+      const raw = String(value || '').trim();
+      if (/^#[0-9a-f]{3,8}$/i.test(raw)) return raw;
+      const explicit = String(value || '').split('|')[1];
+      if (explicit && /^#[0-9a-f]{3,8}$/i.test(explicit.trim())) return explicit.trim();
+      return PD_COLOR_HEX[pdColorName(value).toLowerCase()] || '#cccccc';
+    }
+
     function pdOptionBlock(label, values, groupKey) {
       if (!Array.isArray(values) || !values.length) return '';
       return `
         <div class="pd-option">
           <div class="pd-option-label">${pdEscape(label)}</div>
           <div class="pd-sizes pd-choice-group" data-option-group="${groupKey}">
-            ${values.map(value => `<button type="button" class="pd-size-btn" data-value="${pdEscape(value)}">${pdEscape(value)}</button>`).join('')}
+            ${values.map(value => {
+              if (groupKey === 'color') {
+                return `<button type="button" class="pd-size-btn pd-color-btn" data-value="${pdEscape(value)}" data-color-name="${pdEscape(pdColorName(value))}"><span class="pd-color-swatch" style="background:${pdEscape(pdColorHex(value))}"></span>${pdEscape(pdColorName(value))}</button>`;
+              }
+              return `<button type="button" class="pd-size-btn" data-value="${pdEscape(value)}">${pdEscape(value)}</button>`;
+            }).join('')}
           </div>
         </div>
       `;
@@ -413,7 +452,7 @@
             <div><span>Category</span><strong>${pdEscape(product.category || 'other')}</strong></div>
             <div><span>Availability</span><strong>${stock.text}</strong></div>
             <div><span>Available Sizes</span><strong>${sizes.length ? pdEscape(sizes.join(', ')) : 'One Size'}</strong></div>
-            ${colors.length ? `<div><span>Colors</span><strong>${pdEscape(colors.join(', '))}</strong></div>` : ''}
+            ${colors.length ? `<div><span>Colors</span><strong>${pdEscape(colors.map(pdColorName).join(', '))}</strong></div>` : ''}
             ${fits.length ? `<div><span>Fit</span><strong>${pdEscape(fits.join(', '))}</strong></div>` : ''}
             ${lengths.length ? `<div><span>Length</span><strong>${pdEscape(lengths.join(', '))}</strong></div>` : ''}
             <div><span>Product ID</span><strong>${pdEscape(product._id || '')}</strong></div>
@@ -537,7 +576,7 @@
             buttons.forEach(item => item.classList.remove('selected'));
             this.classList.add('selected');
             const value = this.dataset.value;
-            if (groupName === 'color') pdSelectedColor = value;
+            if (groupName === 'color') pdSelectedColor = this.dataset.colorName || value;
             if (groupName === 'fit') pdSelectedFit = value;
             if (groupName === 'length') pdSelectedLength = value;
           });

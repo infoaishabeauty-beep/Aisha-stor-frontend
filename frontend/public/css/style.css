@@ -3717,3 +3717,17 @@ body.rtl .main-footer .container {
   background: #eee;
   color: #111;
 }
+
+.po-color-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.po-color-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+}
