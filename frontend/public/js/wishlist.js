@@ -45,7 +45,7 @@ function wlRemove(id) {
 
 function wlUpdateBadge() {
   const count = wlGet().length;
-  ['wishlist-count', 'cp-wishlist-count', 'wl-count'].forEach(id => {
+  ['wishlist-count', 'cp-wishlist-count', 'wl-count', 'mobile-header-wishlist-count'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.textContent = count;
@@ -73,6 +73,118 @@ function wlRefreshCartBadges() {
     const el = document.getElementById(id);
     if (el) el.textContent = count;
   });
+  const mobileCount = document.getElementById('mobile-header-cart-count');
+  if (mobileCount) {
+    mobileCount.textContent = count;
+    mobileCount.style.display = count ? '' : 'none';
+  }
+}
+
+function wlUpdateMobileHeaderUser() {
+  const link = document.getElementById('mobile-header-user');
+  if (!link) return;
+  const user = wlHeaderUser();
+  link.href = user ? '/profile' : 'cart-login.html';
+  link.setAttribute('aria-label', user ? 'My account' : 'Login');
+  const icon = link.querySelector('i');
+  if (icon) icon.className = user ? 'fas fa-user-circle' : 'fas fa-user';
+}
+
+function wlInitMobileHeader() {
+  if (document.getElementById('mobileHeader')) return;
+  if (!document.querySelector('.main-header') && !document.querySelector('.top-header')) return;
+
+  const wrapper = document.createElement('div');
+  wrapper.id = 'mobileHeader';
+  wrapper.className = 'mobile-header';
+  wrapper.innerHTML = `
+    <div class="mobile-topbar">
+      <div class="mobile-topbar-group">
+        <a href="cart-login.html" id="mobile-header-user" class="mobile-topbar-icon" aria-label="Login">
+          <i class="fas fa-user"></i>
+        </a>
+        <a href="/wishlist" class="mobile-topbar-icon" aria-label="Wishlist">
+          <i class="fas fa-heart"></i>
+          <span id="mobile-header-wishlist-count" class="mobile-topbar-badge" style="display:none;">0</span>
+        </a>
+      </div>
+      <a href="/" class="mobile-topbar-logo" aria-label="Aisha Beauty home">
+        <img src="images/LOGO.png" alt="Aisha Beauty">
+      </a>
+      <div class="mobile-topbar-group mobile-topbar-group-right">
+        <button type="button" id="mobile-header-search-toggle" class="mobile-topbar-icon" aria-label="Search" aria-expanded="false">
+          <i class="fas fa-search"></i>
+        </button>
+        <a href="/cart-products.html" class="mobile-topbar-icon" aria-label="Cart">
+          <i class="fas fa-shopping-cart"></i>
+          <span id="mobile-header-cart-count" class="mobile-topbar-badge" style="display:none;">0</span>
+        </a>
+      </div>
+    </div>
+    <nav class="mobile-category-strip" aria-label="Shop by category">
+      <a href="/shop.html?category=men" class="mobile-category-chip"><i class="fas fa-male"></i><span data-i18n="mensFashion">Men</span></a>
+      <a href="/shop.html?category=women" class="mobile-category-chip"><i class="fas fa-female"></i><span data-i18n="womensFashion">Women</span></a>
+      <a href="/shop.html?category=kids" class="mobile-category-chip"><i class="fas fa-child"></i><span data-i18n="kidsFashion">Kids</span></a>
+      <a href="/shop.html?category=accessories" class="mobile-category-chip"><i class="fas fa-gem"></i><span data-i18n="accessories">Accessories</span></a>
+      <a href="/shop.html?category=perfumes" class="mobile-category-chip"><i class="fas fa-spray-can"></i><span data-i18n="perfumes">Perfumes</span></a>
+    </nav>
+    <div class="mobile-search-panel" id="mobile-header-search-panel">
+      <form class="mobile-search-form" id="mobile-header-search-form">
+        <input type="search" id="mobile-header-search-input" placeholder="Search products..." autocomplete="off">
+        <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+        <button type="button" id="mobile-header-search-close" aria-label="Close search"><i class="fas fa-times"></i></button>
+      </form>
+    </div>
+  `;
+  document.body.insertBefore(wrapper, document.body.firstChild);
+
+  const toggle = document.getElementById('mobile-header-search-toggle');
+  const panel = document.getElementById('mobile-header-search-panel');
+  const form = document.getElementById('mobile-header-search-form');
+  const input = document.getElementById('mobile-header-search-input');
+  const close = document.getElementById('mobile-header-search-close');
+
+  function openSearch() {
+    if (!panel || !input || !toggle) return;
+    panel.classList.add('show');
+    toggle.setAttribute('aria-expanded', 'true');
+    input.focus();
+  }
+
+  function closeSearch() {
+    if (!panel || !toggle) return;
+    panel.classList.remove('show');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function submitSearch() {
+    const query = input ? input.value.trim() : '';
+    window.location.href = query ? `/shop.html?search=${encodeURIComponent(query)}` : '/shop.html';
+  }
+
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      if (panel && panel.classList.contains('show')) closeSearch();
+      else openSearch();
+    });
+  }
+  if (close) close.addEventListener('click', closeSearch);
+  if (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      submitSearch();
+    });
+  }
+  if (input) {
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeSearch();
+    });
+  }
+
+  if (typeof translatePage === 'function') translatePage();
+  wlUpdateMobileHeaderUser();
+  wlUpdateBadge();
+  wlRefreshCartBadges();
 }
 
 function wlAddToCart(product) {
@@ -219,6 +331,7 @@ function wlApplyTopAvatar(user) {
 
 function wlRenderHeaderProfile() {
   wlApplyTopAvatar(wlHeaderUser());
+  wlUpdateMobileHeaderUser();
 }
 
 document.addEventListener('click', function (event) {
@@ -254,6 +367,7 @@ document.addEventListener('click', function (event) {
 });
 
 document.addEventListener('DOMContentLoaded', function () {
+  wlInitMobileHeader();
   wlUpdateBadge();
   wlRefreshCartBadges();
   wlRenderHeaderProfile();

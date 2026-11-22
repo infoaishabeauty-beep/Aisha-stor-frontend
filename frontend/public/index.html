@@ -169,13 +169,25 @@ document.addEventListener("DOMContentLoaded", function() {
     <div class="container">
       <div class="banner-grid">
         <div class="banner-main">
-          <div class="banner-slider">
-            <div class="banner-slide active">
+          <div class="banner-slider" id="heroSlider">
+            <div class="banner-slide active" data-slide="0">
               <div class="banner-content">
-                <h1><span data-i18n="eleganceMeetsStyle">AISHA BEAUTY </span></h1>
-                <p data-i18n="discoverPremiumFashion">Discovered The secret of Luxury In Every Breath</p>
+                <h1><span data-i18n="eleganceMeetsStyle">Elegance Meets Style</span></h1>
+                <p data-i18n="discoverPremiumFashion">Discover premium fashion for every occasion</p>
                 <a href="/shop" class="btn-banner" data-i18n="shopNow">Shop Now</a>
               </div>
+            </div>
+            <div class="banner-slide banner-slide-new" data-slide="1">
+              <div class="banner-content">
+                <span class="banner-eyebrow" data-i18n="justIn">Just In</span>
+                <h1><span data-i18n="newArrivals">New Arrivals</span></h1>
+                <p data-i18n="newArrivalsTagline">Fresh styles just landed</p>
+                <a href="/new-arrivals" class="btn-banner" data-i18n="shopNewArrivals">Shop New Arrivals</a>
+              </div>
+            </div>
+            <div class="banner-dots" aria-label="Hero slides">
+              <button type="button" class="banner-dot active" data-slide-to="0" aria-label="Elegance Meets Style"></button>
+              <button type="button" class="banner-dot" data-slide-to="1" aria-label="New Arrivals"></button>
             </div>
           </div>
         </div>

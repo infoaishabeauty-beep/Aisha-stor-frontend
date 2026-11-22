@@ -139,6 +139,7 @@ function showLoggedInState() {
 
   const navOrders = document.getElementById('nav-orders');
   if (navOrders) navOrders.style.display = 'inline-block';
+  if (typeof wlUpdateMobileHeaderUser === 'function') wlUpdateMobileHeaderUser();
 }
 
 function showLoggedOutState() {
@@ -154,6 +155,7 @@ function showLoggedOutState() {
 
   const navOrders = document.getElementById('nav-orders');
   if (navOrders) navOrders.style.display = 'none';
+  if (typeof wlUpdateMobileHeaderUser === 'function') wlUpdateMobileHeaderUser();
 }
 
 // ==================== AUTH ====================
@@ -429,8 +431,10 @@ function displayFlashSaleProducts(products) {
     const card = document.createElement('div');
     card.className = 'product-card sale-product-card';
     const imgUrl = product.images && product.images[0] ? product.images[0] : 'images/1.jpg';
+    const newIcon = product.newArrival ? '<span class="home-new-icon" title="New Arrival"><i class="fas fa-star"></i></span>' : '';
     card.innerHTML = `
       <img src="${imgUrl}" alt="${product.name}" class="product-img">
+      ${newIcon}
       <div class="sale-badge">-${discount}%</div>
       <div class="product-info">
         <h3>${product.name}</h3>
@@ -474,6 +478,7 @@ function displayProducts(products) {
       stockClass = 'out-of-stock';
     }
     const imgUrl = product.images && product.images[0] ? product.images[0] : 'images/1.jpg';
+    const newIcon = product.newArrival ? '<span class="home-new-icon" title="New Arrival"><i class="fas fa-star"></i></span>' : '';
 
     if (product.onSale && product.discount > 0) {
       const discount = product.discount || 0;
@@ -482,6 +487,7 @@ function displayProducts(products) {
       card.className = 'product-card sale-product-card';
       card.innerHTML = `
         <img src="${imgUrl}" alt="${product.name}" class="product-img">
+        ${newIcon}
         <div class="sale-badge">-${discount}%</div>
         <div class="product-info">
           <h3>${product.name}</h3>
@@ -499,6 +505,7 @@ function displayProducts(products) {
     } else {
       card.innerHTML = `
         <img src="${imgUrl}" alt="${product.name}" class="product-img">
+        ${newIcon}
         <div class="product-info">
           <h3>${product.name}</h3>
           <p>${product.description || ''}</p>
@@ -716,8 +723,13 @@ function updateCartCount() {
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const cartCountEl = document.getElementById('cart-count');
   const mobileCartCountEl = document.getElementById('mobile-cart-count');
+  const mobileHeaderCartCountEl = document.getElementById('mobile-header-cart-count');
   if (cartCountEl) cartCountEl.textContent = count;
   if (mobileCartCountEl) mobileCartCountEl.textContent = count;
+  if (mobileHeaderCartCountEl) {
+    mobileHeaderCartCountEl.textContent = count;
+    mobileHeaderCartCountEl.style.display = count ? '' : 'none';
+  }
 }
 
 function displayCart() {
@@ -941,6 +953,69 @@ function subscribeNewsletter(e) {
     e.target.reset();
   }
 }
+
+// Hero page-flip slider
+function initHeroSlider() {
+  const slider = document.getElementById('heroSlider');
+  if (!slider) return;
+  const slides = Array.from(slider.querySelectorAll('.banner-slide'));
+  const dots = Array.from(slider.querySelectorAll('.banner-dot'));
+  if (slides.length < 2) return;
+
+  let index = 0;
+  let timer = null;
+  let busy = false;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function show(nextIndex) {
+    if (busy || nextIndex === index) return;
+    busy = true;
+    const current = slides[index];
+    const next = slides[nextIndex];
+    next.classList.add('active');
+    current.classList.remove('active');
+    current.classList.add('leaving');
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === nextIndex));
+    index = nextIndex;
+    setTimeout(function () {
+      current.classList.remove('leaving');
+      busy = false;
+    }, reduceMotion ? 220 : 600);
+  }
+
+  function nextSlide() {
+    show((index + 1) % slides.length);
+  }
+
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+
+  function start() {
+    stop();
+    if (reduceMotion) return;
+    timer = setInterval(nextSlide, 5200);
+  }
+
+  dots.forEach(function (dot, i) {
+    dot.addEventListener('click', function () {
+      show(i);
+      start();
+    });
+  });
+
+  slider.addEventListener('mouseenter', stop);
+  slider.addEventListener('mouseleave', start);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop();
+    else start();
+  });
+
+  start();
+}
+
+document.addEventListener('DOMContentLoaded', initHeroSlider);
 
 // Mobile menu toggle
 function toggleMobileMenu() {

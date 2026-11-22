@@ -3,6 +3,7 @@ let currentUser = null;
 let authToken = localStorage.getItem('token');
 let productUploadedImages = [];
 let editingColorValue = null;
+let editingOption = null;
 
 document.addEventListener('DOMContentLoaded', function () {
   checkAuth();
@@ -14,6 +15,9 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('productSizeType')?.addEventListener('change', toggleSizeType);
   document.getElementById('productAddPickedColor')?.addEventListener('click', addPickedColor);
   document.getElementById('productCancelColorEdit')?.addEventListener('click', resetColorEditor);
+  document.querySelectorAll('.option-cancel-btn[data-cancel-option]').forEach(btn => {
+    btn.addEventListener('click', resetOptionEditor);
+  });
   document.getElementById('clothingOptions')?.addEventListener('click', handleClothingOptionAction);
   document.getElementById('productColorName')?.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
@@ -467,15 +471,13 @@ function buildOptionCheckbox(className, value) {
   text.textContent = className === 'color-checkbox' ? adminColorName(value) : value;
   label.appendChild(text);
 
-  if (className === 'color-checkbox') {
-    const editBtn = document.createElement('button');
-    editBtn.type = 'button';
-    editBtn.className = 'option-chip-btn option-edit-btn';
-    editBtn.title = 'Edit color';
-    editBtn.setAttribute('aria-label', 'Edit color');
-    editBtn.innerHTML = '<i class="fas fa-pen"></i>';
-    label.appendChild(editBtn);
-  }
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.className = 'option-chip-btn option-edit-btn';
+  editBtn.title = className === 'color-checkbox' ? 'Edit color' : 'Edit option';
+  editBtn.setAttribute('aria-label', editBtn.title);
+  editBtn.innerHTML = '<i class="fas fa-pen"></i>';
+  label.appendChild(editBtn);
 
   const removeBtn = document.createElement('button');
   removeBtn.type = 'button';
@@ -502,6 +504,48 @@ function addOptionCheckbox(groupId, className, value) {
   return true;
 }
 
+function getTargetGroupId(className, value, fallbackGroupId) {
+  if (className === 'size-checkbox') return /^\d+$/.test(String(value).trim()) ? 'numericSizesGroup' : 'letterSizesGroup';
+  if (className === 'color-checkbox') return 'colorOptionsGroup';
+  if (className === 'fit-checkbox') return 'fitOptionsGroup';
+  if (className === 'length-checkbox') return 'lengthOptionsGroup';
+  return fallbackGroupId;
+}
+
+function addManualOptionValue(value, className, groupId) {
+  return addOptionCheckbox(getTargetGroupId(className, value, groupId), className, value);
+}
+
+function updateManualOptionLabel(label, className, newValue) {
+  if (!label) return false;
+  const text = String(newValue || '').trim();
+  if (!text) return false;
+  const fallbackGroupId = label.parent ? label.parent.id : '';
+  const targetGroupId = getTargetGroupId(className, text, fallbackGroupId);
+  const targetGroup = document.getElementById(targetGroupId);
+  if (!targetGroup) return false;
+  const key = (className === 'color-checkbox' ? adminColorName(text) : text).toLowerCase();
+  const duplicate = Array.from(targetGroup.querySelectorAll('.' + className)).some(cb => {
+    if (label.contains(cb)) return false;
+    const existing = className === 'color-checkbox' ? adminColorName(cb.value) : String(cb.value);
+    return existing.toLowerCase() === key;
+  });
+  if (duplicate) {
+    alert('This option is already added.');
+    return false;
+  }
+  const oldCheckbox = label.querySelector('.' + className);
+  const wasChecked = oldCheckbox ? oldCheckbox.checked : true;
+  label.remove();
+  if (!addOptionCheckbox(targetGroupId, className, text)) return false;
+  const newLabel = Array.from(targetGroup.querySelectorAll('.manual-option-label')).find(item => item.dataset.optionValue === text);
+  if (newLabel) {
+    const newCheckbox = newLabel.querySelector('.' + className);
+    if (newCheckbox) newCheckbox.checked = wasChecked;
+  }
+  return true;
+}
+
 function addManualOptions(inputId, groupId, className) {
   const input = document.getElementById(inputId);
   if (!input) return;
@@ -510,15 +554,67 @@ function addManualOptions(inputId, groupId, className) {
     input.focus();
     return;
   }
-  values.forEach(value => {
-    if (className === 'size-checkbox') {
-      const targetGroup = /^\d+$/.test(value) ? 'numericSizesGroup' : 'letterSizesGroup';
-      addOptionCheckbox(targetGroup, className, value);
-    } else {
-      addOptionCheckbox(groupId, className, value);
-    }
-  });
+
+  if (editingOption && editingOption.inputId === inputId) {
+    const [first, ...rest] = values;
+    if (first && !updateManualOptionLabel(editingOption.label, className, first)) return;
+    rest.forEach(value => addManualOptionValue(value, className, groupId));
+    resetOptionEditor();
+    return;
+  }
+
+  values.forEach(value => addManualOptionValue(value, className, groupId));
   input.value = '';
+}
+
+function getOptionAddButton(inputId) {
+  return Array.from(document.querySelectorAll('.option-add-btn')).find(btn => btn.dataset.optionInput === inputId) || null;
+}
+
+function getOptionCancelButton(inputId) {
+  return Array.from(document.querySelectorAll('.option-cancel-btn')).find(btn => btn.dataset.cancelOption === inputId) || null;
+}
+
+function resetOptionEditor() {
+  const inputId = editingOption ? editingOption.inputId : null;
+  editingOption = null;
+  document.querySelectorAll('.option-add-btn').forEach(btn => {
+    if (btn.dataset.optionInput) btn.textContent = 'Add';
+  });
+  document.querySelectorAll('.option-cancel-btn').forEach(btn => {
+    if (btn.dataset.cancelOption) btn.style.display = 'none';
+  });
+  document.querySelectorAll('.manual-option-label.option-editing').forEach(label => {
+    label.classList.remove('option-editing');
+  });
+  if (inputId) {
+    const input = document.getElementById(inputId);
+    if (input) input.value = '';
+  }
+}
+
+function startEditManualOption(label) {
+  if (!label) return;
+  const className = label.dataset.optionClass;
+  const inputId = {
+    'size-checkbox': 'productCustomSizes',
+    'fit-checkbox': 'productCustomFits',
+    'length-checkbox': 'productCustomLengths'
+  }[className];
+  if (!inputId) return;
+  resetColorEditor();
+  resetOptionEditor();
+  editingOption = { label, inputId, className };
+  const input = document.getElementById(inputId);
+  if (input) {
+    input.value = label.dataset.optionValue || '';
+    input.focus();
+  }
+  const addBtn = getOptionAddButton(inputId);
+  if (addBtn) addBtn.textContent = 'Update';
+  const cancelBtn = getOptionCancelButton(inputId);
+  if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+  label.classList.add('option-editing');
 }
 
 function findManualColorLabel(value) {
@@ -529,6 +625,7 @@ function findManualColorLabel(value) {
 
 function startEditManualColor(label) {
   if (!label) return;
+  resetOptionEditor();
   const value = label.dataset.optionValue || '';
   editingColorValue = value;
   const nameInput = document.getElementById('productColorName');
@@ -562,7 +659,10 @@ function handleClothingOptionAction(e) {
   if (editBtn) {
     e.preventDefault();
     e.stopPropagation();
-    startEditManualColor(editBtn.closest('.manual-option-label'));
+    const label = editBtn.closest('.manual-option-label');
+    if (!label) return;
+    if (label.dataset.optionClass === 'color-checkbox') startEditManualColor(label);
+    else startEditManualOption(label);
     return;
   }
   const removeBtn = e.target.closest('.option-remove-btn');
@@ -572,6 +672,7 @@ function handleClothingOptionAction(e) {
     const label = removeBtn.closest('.manual-option-label');
     if (!label) return;
     if (editingColorValue && label.dataset.optionValue === editingColorValue) resetColorEditor();
+    if (editingOption && editingOption.label === label) resetOptionEditor();
     label.remove();
   }
 }
@@ -628,6 +729,7 @@ function ensureOptionCheckboxes(groupId, className, values) {
 
 function clearManualOptionCheckboxes() {
   resetColorEditor();
+  resetOptionEditor();
   document.querySelectorAll('.manual-option-label').forEach(label => label.remove());
 }
 

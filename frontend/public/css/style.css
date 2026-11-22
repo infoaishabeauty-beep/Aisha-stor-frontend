@@ -3731,3 +3731,109 @@ body.rtl .main-footer .container {
   border: 1px solid #ccc;
   border-radius: 50%;
 }
+
+.home-new-icon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #28a745;
+  color: #fff;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Hero page-flip slider */
+.banner-slider {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+}
+
+.banner-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+  opacity: 0;
+  visibility: hidden;
+  transform: rotateY(-8deg) scale(0.98);
+  transform-origin: center;
+  transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.banner-slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: rotateY(0) scale(1);
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.banner-slide.leaving {
+  opacity: 0;
+  visibility: visible;
+  transform: rotateY(8deg) scale(0.98);
+  z-index: 1;
+}
+
+.banner-slide-new {
+  background: linear-gradient(135deg, #111 0%, #3a2f00 100%);
+}
+
+.banner-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  border-radius: 999px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.banner-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.banner-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 1px solid rgba(255, 215, 0, 0.7);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: width 0.25s ease, border-radius 0.25s ease, background 0.25s ease;
+}
+
+.banner-dot.active {
+  width: 22px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-slide {
+    transform: none !important;
+    transition: opacity 0.2s ease;
+  }
+}
