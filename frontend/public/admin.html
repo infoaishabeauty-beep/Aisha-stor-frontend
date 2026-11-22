@@ -627,7 +627,13 @@
             <div class="product-image-preview" id="productImagePreview"></div>
           </div>
           <div class="clothing-options" id="clothingOptions">
-            <label class="clothing-options-title">Clothing Options (Men &amp; Women)</label>
+            <div class="clothing-options-header">
+              <div class="clothing-options-icon"><i class="fas fa-tshirt"></i></div>
+              <div>
+                <span class="clothing-options-title">Clothing Options <small>(Men &amp; Women)</small></span>
+                <p class="clothing-options-subtitle">Set the available sizes, colors, fit and length for this product.</p>
+              </div>
+            </div>
             <div class="form-group">
               <label for="productSizeType">Size Type</label>
               <select id="productSizeType">
@@ -681,6 +687,7 @@
                 <input type="text" id="productColorName" placeholder="Color name">
                 <input type="color" id="productColorPicker" value="#000000">
                 <button type="button" class="option-add-btn" id="productAddPickedColor">Add Color</button>
+                <button type="button" class="option-cancel-btn" id="productCancelColorEdit">Cancel</button>
               </div>
               <div class="option-add-row">
                 <input type="text" id="productCustomColors" class="option-custom-input" placeholder="Add or change colors, comma separated">

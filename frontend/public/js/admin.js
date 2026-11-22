@@ -2,6 +2,7 @@ const API_BASE = 'http://localhost:5000/api';
 let currentUser = null;
 let authToken = localStorage.getItem('token');
 let productUploadedImages = [];
+let editingColorValue = null;
 
 document.addEventListener('DOMContentLoaded', function () {
   checkAuth();
@@ -12,6 +13,8 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('productCategory')?.addEventListener('change', toggleClothingOptions);
   document.getElementById('productSizeType')?.addEventListener('change', toggleSizeType);
   document.getElementById('productAddPickedColor')?.addEventListener('click', addPickedColor);
+  document.getElementById('productCancelColorEdit')?.addEventListener('click', resetColorEditor);
+  document.getElementById('clothingOptions')?.addEventListener('click', handleClothingOptionAction);
   document.getElementById('productColorName')?.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -442,19 +445,46 @@ function adminColorHex(value) {
 function buildOptionCheckbox(className, value) {
   const label = document.createElement('label');
   label.className = 'size-label manual-option-label';
+  label.dataset.optionValue = value;
+  label.dataset.optionClass = className;
+
   const checkbox = document.createElement('input');
   checkbox.type = 'checkbox';
   checkbox.className = className;
   checkbox.value = value;
   checkbox.checked = true;
   label.appendChild(checkbox);
+
   if (className === 'color-checkbox') {
     const swatch = document.createElement('span');
     swatch.className = 'color-swatch';
     swatch.style.background = adminColorHex(value);
     label.appendChild(swatch);
   }
-  label.appendChild(document.createTextNode(' ' + (className === 'color-checkbox' ? adminColorName(value) : value)));
+
+  const text = document.createElement('span');
+  text.className = 'manual-option-text';
+  text.textContent = className === 'color-checkbox' ? adminColorName(value) : value;
+  label.appendChild(text);
+
+  if (className === 'color-checkbox') {
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'option-chip-btn option-edit-btn';
+    editBtn.title = 'Edit color';
+    editBtn.setAttribute('aria-label', 'Edit color');
+    editBtn.innerHTML = '<i class="fas fa-pen"></i>';
+    label.appendChild(editBtn);
+  }
+
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.className = 'option-chip-btn option-remove-btn';
+  removeBtn.title = 'Remove option';
+  removeBtn.setAttribute('aria-label', 'Remove option');
+  removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+  label.appendChild(removeBtn);
+
   return label;
 }
 
@@ -491,18 +521,98 @@ function addManualOptions(inputId, groupId, className) {
   input.value = '';
 }
 
+function findManualColorLabel(value) {
+  const group = document.getElementById('colorOptionsGroup');
+  if (!group) return null;
+  return Array.from(group.querySelectorAll('.manual-option-label')).find(label => label.dataset.optionValue === value) || null;
+}
+
+function startEditManualColor(label) {
+  if (!label) return;
+  const value = label.dataset.optionValue || '';
+  editingColorValue = value;
+  const nameInput = document.getElementById('productColorName');
+  const picker = document.getElementById('productColorPicker');
+  if (nameInput) nameInput.value = adminColorName(value);
+  if (picker) picker.value = adminColorHex(value);
+  const addBtn = document.getElementById('productAddPickedColor');
+  if (addBtn) addBtn.textContent = 'Update Color';
+  const cancelBtn = document.getElementById('productCancelColorEdit');
+  if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+  document.querySelectorAll('.manual-option-label.color-editing').forEach(item => item.classList.remove('color-editing'));
+  label.classList.add('color-editing');
+  if (nameInput) nameInput.focus();
+}
+
+function resetColorEditor() {
+  editingColorValue = null;
+  const addBtn = document.getElementById('productAddPickedColor');
+  if (addBtn) addBtn.textContent = 'Add Color';
+  const cancelBtn = document.getElementById('productCancelColorEdit');
+  if (cancelBtn) cancelBtn.style.display = 'none';
+  const nameInput = document.getElementById('productColorName');
+  if (nameInput) nameInput.value = '';
+  const picker = document.getElementById('productColorPicker');
+  if (picker) picker.value = '#000000';
+  document.querySelectorAll('.manual-option-label.color-editing').forEach(label => label.classList.remove('color-editing'));
+}
+
+function handleClothingOptionAction(e) {
+  const editBtn = e.target.closest('.option-edit-btn');
+  if (editBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    startEditManualColor(editBtn.closest('.manual-option-label'));
+    return;
+  }
+  const removeBtn = e.target.closest('.option-remove-btn');
+  if (removeBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    const label = removeBtn.closest('.manual-option-label');
+    if (!label) return;
+    if (editingColorValue && label.dataset.optionValue === editingColorValue) resetColorEditor();
+    label.remove();
+  }
+}
+
 function addPickedColor() {
   const nameInput = document.getElementById('productColorName');
   const picker = document.getElementById('productColorPicker');
   if (!nameInput || !picker) return;
   const hex = picker.value || '#000000';
   const name = nameInput.value.trim() || hex;
-  if (!addOptionCheckbox('colorOptionsGroup', 'color-checkbox', name + '|' + hex)) {
+  const value = name + '|' + hex;
+
+  if (editingColorValue) {
+    const label = findManualColorLabel(editingColorValue);
+    if (label) {
+      const group = document.getElementById('colorOptionsGroup');
+      const key = name.toLowerCase();
+      const duplicate = Array.from(group.querySelectorAll('.color-checkbox')).some(cb => {
+        if (label.contains(cb)) return false;
+        return adminColorName(cb.value).toLowerCase() === key;
+      });
+      if (duplicate) {
+        alert('This color is already added.');
+        return;
+      }
+      const oldCheckbox = label.querySelector('.color-checkbox');
+      const wasChecked = oldCheckbox ? oldCheckbox.checked : true;
+      const newLabel = buildOptionCheckbox('color-checkbox', value);
+      const newCheckbox = newLabel.querySelector('.color-checkbox');
+      if (newCheckbox) newCheckbox.checked = wasChecked;
+      label.replaceWith(newLabel);
+      resetColorEditor();
+      return;
+    }
+  }
+
+  if (!addOptionCheckbox('colorOptionsGroup', 'color-checkbox', value)) {
     alert('This color is already added.');
     return;
   }
-  nameInput.value = '';
-  nameInput.focus();
+  resetColorEditor();
 }
 
 function ensureSizeCheckboxes(values) {
@@ -517,6 +627,7 @@ function ensureOptionCheckboxes(groupId, className, values) {
 }
 
 function clearManualOptionCheckboxes() {
+  resetColorEditor();
   document.querySelectorAll('.manual-option-label').forEach(label => label.remove());
 }
 

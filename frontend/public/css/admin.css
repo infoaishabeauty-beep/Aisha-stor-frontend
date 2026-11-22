@@ -1101,3 +1101,246 @@ body {
   border-radius: 6px;
   padding: 3px 6px;
 }
+
+/* Clothing options redesign */
+.clothing-options {
+  margin: 8px 0 20px;
+  padding: 20px;
+  border: 1px solid #eadfbf;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at top right, rgba(255, 215, 0, 0.12), transparent 45%),
+    linear-gradient(180deg, #fffdf6 0%, #ffffff 100%);
+  box-shadow: 0 12px 30px rgba(17, 17, 17, 0.07);
+}
+
+.clothing-options-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0ead8;
+}
+
+.clothing-options-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #111, #3a3a3a);
+  color: #ffd700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.clothing-options-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: #111;
+  letter-spacing: -0.01em;
+}
+
+.clothing-options-title small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a7b4f;
+}
+
+.clothing-options-subtitle {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #777;
+}
+
+.clothing-options .form-group {
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.clothing-options .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.clothing-options .form-group > label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #555;
+}
+
+.clothing-options select {
+  background: #fafafa;
+}
+
+.sizes-checkbox-group {
+  gap: 8px;
+}
+
+.size-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #e5e5e5;
+  border-radius: 999px;
+  background: #fafafa;
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.size-label:hover {
+  border-color: #d4af37;
+  background: #fffaf0;
+  transform: translateY(-1px);
+}
+
+.size-label input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  accent-color: #111;
+}
+
+.color-swatch {
+  width: 16px;
+  height: 16px;
+  margin-right: 0;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #ccc;
+}
+
+.color-picker-row,
+.option-add-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.color-picker-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.color-picker-row input[type="color"] {
+  width: 48px;
+  height: 40px;
+  flex: 0 0 auto;
+}
+
+.option-add-row .option-custom-input {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.option-add-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  transition: all 0.15s ease;
+}
+
+.option-add-btn:hover {
+  background: #2b2b2b;
+  transform: translateY(-1px);
+}
+
+.option-cancel-btn {
+  display: none;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #555;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option-cancel-btn:hover {
+  background: #f7f7f7;
+}
+
+.option-custom-hint {
+  margin-top: 6px;
+  color: #8a8a8a;
+}
+
+.manual-option-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 5px 10px;
+  border: 1px dashed #c9b46a;
+  border-radius: 999px;
+  background: #fffdf5;
+}
+
+.manual-option-label.color-editing {
+  border-color: #111;
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.25);
+}
+
+.manual-option-text {
+  white-space: nowrap;
+}
+
+.option-chip-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a8a8a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.option-chip-btn:hover {
+  background: #f0f0f0;
+  color: #111;
+}
+
+.option-remove-btn:hover {
+  background: #ffe8e8;
+  color: #c62828;
+}
+
+@media (max-width: 560px) {
+  .clothing-options {
+    padding: 14px;
+  }
+
+  .color-picker-row,
+  .option-add-row {
+    flex-wrap: wrap;
+  }
+
+  .color-picker-row .option-add-btn,
+  .color-picker-row .option-cancel-btn,
+  .option-add-row .option-add-btn {
+    width: 100%;
+  }
+}
